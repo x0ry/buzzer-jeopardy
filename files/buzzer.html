@@ -1,248 +1,496 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="shortcut icon" href="ico/favicon.ico">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Buzzer - Jeopardy</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0a0a12;
+      --bg-card: #13131f;
+      --gold: #f0c040;
+      --gold-dim: #b8942e;
+      --red: #e53935;
+      --red-glow: #ff1744;
+      --green: #43a047;
+      --green-glow: #69f0ae;
+      --cream: #faf3e0;
+      --muted: #888;
+      --glass: rgba(255,255,255,0.04);
+    }
 
-    <title>Christmas Jeopardy - Buzzer</title>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-    <!-- Bootstrap core CSS -->
-    <link href="css/bootstrap.css" rel="stylesheet">
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-deep);
+      color: var(--cream);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <!-- Custom styles for this template -->
-    <link href="css/style.css" rel="stylesheet">
-    <link href="css/font-awesome.min.css" rel="stylesheet">
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.6s ease;
+    }
 
-    <!-- Just for debugging purposes. Don't actually copy this line! -->
-    <!--[if lt IE 9]><script src="../../files/js/ie8-responsive-file-warning.js"></script><![endif]-->
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,10,18,0.7) 0%, rgba(10,10,18,0.92) 100%);
+      z-index: 0;
+    }
 
-    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!--[if lt IE 9]>
-      <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-      <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
-		<link href='http://fonts.googleapis.com/css?family=Pacifico' rel='stylesheet' type='text/css'>
-	
-    <link href='https://fonts.googleapis.com/css?family=Lato:400,400italic|Arvo:700,400,400italic' rel='stylesheet' type='text/css'>
-    <link href="style.css" media="all" rel="stylesheet" type="text/css">
-    <link href="prism.css" media="all" rel="stylesheet" type="text/css">
-    <link href="lity.css" rel="stylesheet"/>
-    <script src="https://cdn.socket.io/socket.io-1.2.0.js"></script>
-    <script src="http://code.jquery.com/jquery-1.11.1.js"></script>
-	<script>
-	var data = {"teams": [
-		{
-			"id": 1,
-			"name": "Elves",
-			"url":"http://www.youtube.com/embed/rBSlev7NMgU?start=0&end=27",
-			"bg": "https://www.thirtyone-west.com/wp-content/uploads/2016/11/elf.jpg"
-		},
-		{
-			"id": 2,
-			"name": "Frosties",
-			"url":"http://www.youtube.com/embed/_Qw-h_yZ1ZQ?start=1&end=6",
-			"bg": "http://wallpapercave.com/wp/B9pvEG1.jpg"
-		},
-		{
-			"id": 3,
-			"name": "Grinches",
-			"url":"http://www.youtube.com/embed/ppWrbYC3WwQ?start=1&end=13",
-			"bg": "http://schmoesknow.com/wp-content/uploads/2014/12/how-the-grinch-stole-christmas-7.jpg"
-		},
-		{
-			"id": 4,
-			"name": "Polar Express",
-			"url":"http://www.youtube.com/embed/3bgyZ2GmJI0?start=105&end=114",
-			"bg": "http://img.youtube.com/vi/3bgyZ2GmJI0/maxresdefault.jpg"
-		},
-		{
-			"id": 5,
-			"name": "Griswolds",
-			"url":"https://www.youtube.com/embed/gd_qt_ijuSs?start=23&&end=28",
-			"bg": "https://i.ytimg.com/vi/-kTlFQHDIIo/maxresdefault.jpg"
-		},
-		{
-			"id": 6,
-			"name": "McCallisters",
-			"url":"//www.youtube.com/embed/S7OWoc-j8qQ?start=45&end=56",
-			"bg": "http://filmconcertslive.com/wp-content/uploads/2015/02/Home-Alone-home-alone-31423371-1876-1027.jpg"
-		},
-		{
-			"id": 7,
-			"name": "Christmas Muppets",
-			"url":"http://www.youtube.com/embed/DiTmqOy5n1k?start=5&end=27",
-			"bg": "https://i.ytimg.com/vi/dhpu2tq9GG4/maxresdefault.jpg"
-		},
-		{
-			"id": 8,
-			"name": "Wonderful Lives",
-			"url":"http://www.youtube.com/embed/FcMgt3JQDxw?start=1&end=13",
-			"bg": "https://i.ytimg.com/vi/j1ZYozXa154/maxresdefault.jpg"
-		},
-		{
-			"id": 9,
-			"name": "Waltons",
-			"url":"http://www.youtube.com/embed/umEEnFtmV0I?start=1789&end=1810",
-			"bg": "http://judynorton.com/wp-content/flagallery/tv-amp-film/waltons-the-homecoming-2.jpg"
-		},
-		{
-			"id": 10,
-			"name": "Rudolphs",
-			"url":"http://www.youtube.com/embed/PgHCZWoMwm4?start=75&end=85",
-			"bg": "https://s.yimg.com/uu/api/res/1.2/73dwH9DqZ.SfczLIUePajw--/aD0xMzQxO3c9MjAwMDtzbT0xO2FwcGlkPXl0YWNoeW9u/http://l.yimg.com/os/publish-images/tv/2014-12-05/6c2810b0-7cd9-11e4-82bf-97f165ff0daa_cbs-rudolph-red-nosed-reindeer-rankin-bass-178.jpg"
-		},
-		{
-			"id": 11,
-			"name": "Mogwais",
-			"url":"http://www.youtube.com/embed/Zo4LNBw-ajE?start=53&end=71",
-			"bg": "http://cdn1us.denofgeek.com/sites/denofgeekus/files/lead.png"
-		},
-		{
-			"id": 12,
-			"name": "Worrells",
-			"url":"http://www.youtube.com/embed/Ycfuj5y7qds?start=1&end=17",
-			"bg": "https://image.tmdb.org/t/p/original/lpgnAUrRXlIMyFidvNIuG3ZEjOq.jpg"
-		}
-	]};
-      var socket = io();
-	  var teamint = 5;
-	  var locked = 0;
-      socket.on('setteam', function(msg){
-	  if ((locked == 0)){
-	  teamint = msg;
-	  setUI(teamint);
-	  locked = 1;
-	  }
-	  });
-	function sendMsg(i){
-	
-	socket.emit('chat message', 'Team '+data.teams[i].name);
-	//socket.emit('chat message', outputtxt);
-	
-	}
-	
-	  function setUI(i){
-	  //$('#stage').html('<iframe title="YouTube video player" src="'+data.teams[i].url+'" class="youtube-player" type="text/html" width="640" height="390" frameborder="0" id="ifrm"></iframe>');
-	  $('#mainclickerlabel').html(data.teams[i].name);
-	  document.title = data.teams[i].name;
-	  $('#ytlink').attr('href',data.teams[i].url);
-	  $('body').css('background', 'url('+data.teams[i].bg+') no-repeat center center fixed');
-	  $('body').css('-webkit-background-size', 'cover');
-	  $('body').css('-moz-background-size', 'cover');
-	  $('body').css('-o-background-size', 'cover');
-	  $('body').css('background-size', 'cover');
-	  //socket.emit('chat message', 'Team '+data.teams[i].name+' has joined!');
-	  }
-	  $(document).ready(function (e){
-	  //setUI(teamint);
-	  });
-	  <!-- $(document).keyup(function(e) { -->
-	  <!-- var c = String.fromCharCode(e.which); -->
-	  <!-- if((("0123456789").indexOf(c) !== -1)){ -->
-	  <!-- teamint = parseInt(c); -->
-	  <!-- setUI(teamint); -->
-	  <!-- }; -->
-	<!-- }); -->
-	  
-	  <!-- $(document).dblclick(function(e) { -->
-	 <!-- if ((teamint == data.teams.length-1)){ -->
-	  <!-- teamint =0; -->
-	  <!-- setUI(teamint); -->
-	  <!-- } -->
-	  <!-- else { -->
-	  <!-- teamint ++; -->
-	  <!-- setUI(teamint);} -->
-		<!-- }); -->
-	  function agf()
-	  {$('.lity-wrap:first').click();}
-	</script>
-	<style>
-	body {
-		text-align: center;
-		background: url('./christmas-background-003.jpg');
-	}
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      gap: 24px;
+    }
 
-	.button {
-		display: inline-block;
-		margin: 10px;
-		-webkit-border-radius: 8px;
-		-moz-border-radius: 8px;
-		border-radius: 8px;
-		-webkit-box-shadow:    0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		-moz-box-shadow: 0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		box-shadow: 0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		-webkit-transition: -webkit-box-shadow .1s ease-in-out;
-		-moz-transition: -moz-box-shadow .1s ease-in-out;
-		-o-transition: -o-box-shadow .1s ease-in-out;
-		transition: box-shadow .1s ease-in-out;
-		font-size: 50px;
-		color: #fff;
-	}
+    /* Loading state */
+    #loading {
+      text-align: center;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    #loading h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+    #loading p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 14px;
+    }
 
-	.button span {
-		display: inline-block;
-		padding: 20px 30px;
-		background-color: #ed0000;
-		-webkit-border-radius: 8px;
-		-moz-border-radius: 8px;
-		border-radius: 8px;
-		-webkit-box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		-moz-box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		font-family: 'Pacifico', Arial, sans-serif;
-		line-height: 1;
-		text-shadow: 0 -1px 1px rgba(255, 49, 95, .7);
-		-webkit-transition: background-color .2s ease-in-out, -webkit-transform .1s ease-in-out;
-		-moz-transition: background-color .2s ease-in-out, -moz-transform .1s ease-in-out;
-		-o-transition: background-color .2s ease-in-out, -o-transform .1s ease-in-out;
-		transition: background-color .2s ease-in-out, transform .1s ease-in-out;
-	}
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
 
-	.button:hover span {
-		background-color: #ec6a6a;
-		text-shadow: 0 -1px 1px rgba(255, 49, 95, .9), 0 0 5px rgba(255, 255, 255, .8);
-	}
+    /* Team badge */
+    .team-badge {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .team-badge .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+    }
+    .team-badge .team-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(240,192,64,0.3);
+      text-align: center;
+      line-height: 1.1;
+    }
 
-	.button:active, .button:focus {
-		-webkit-box-shadow:    0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-		-moz-box-shadow: 0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-		box-shadow:    0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-	}
+    /* Buzz button */
+    .buzz-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
 
-	.button:active span {
-		-webkit-transform: translate(0, 4px);
-		-moz-transform: translate(0, 4px);
-		-o-transform: translate(0, 4px);
-		transform: translate(0, 4px);
-	}
-	</style>	
-  </head>
+    .buzz-btn {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      background: radial-gradient(circle at 40% 35%, #ff3d3d, #b71c1c);
+      box-shadow:
+        0 8px 0 #7f0000,
+        0 12px 40px rgba(229,57,53,0.4),
+        inset 0 -4px 12px rgba(0,0,0,0.3),
+        inset 0 4px 12px rgba(255,255,255,0.1);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  <body>
+    .buzz-btn::before {
+      content: '';
+      position: absolute;
+      top: 14%;
+      left: 22%;
+      width: 30%;
+      height: 20%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.35), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+    }
 
-	<div id="headerwrap">
-	    <div class="container">
-			<div class="row">
-				<div class="col-lg-6 col-lg-offset-3">
-					<a href="#" class="button" id="mainclicker" onclick="sendMsg(teamint);">
-						<span id="mainclickerlabel">Loading...</span>
-					</a>
-				</div>
-			</div><! --/row -->
-	    </div> <!-- /container -->
-	</div><! --/headerwrap -->
-	
-	
+    .buzz-btn .btn-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
 
+    .buzz-btn:active:not(.disabled) {
+      transform: translateY(6px);
+      box-shadow:
+        0 2px 0 #7f0000,
+        0 4px 20px rgba(229,57,53,0.3),
+        inset 0 -2px 8px rgba(0,0,0,0.3),
+        inset 0 4px 12px rgba(255,255,255,0.1);
+    }
 
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-  </body>
+    .buzz-btn.disabled {
+      background: radial-gradient(circle at 40% 35%, #555, #333);
+      box-shadow:
+        0 8px 0 #222,
+        0 12px 20px rgba(0,0,0,0.3),
+        inset 0 -4px 12px rgba(0,0,0,0.3);
+      cursor: not-allowed;
+    }
+    .buzz-btn.disabled .btn-text {
+      opacity: 0.4;
+    }
+
+    /* Buzz ring animation */
+    .buzz-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      pointer-events: none;
+    }
+
+    @keyframes ring-pulse {
+      0% { transform: scale(1); border-color: var(--red-glow); opacity: 1; }
+      100% { transform: scale(1.6); border-color: var(--red-glow); opacity: 0; }
+    }
+
+    .buzz-ring.active {
+      animation: ring-pulse 0.6s ease-out forwards;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 40px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+      min-height: 44px;
+      transition: all 0.3s ease;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green-glow);
+      flex-shrink: 0;
+    }
+    .status-dot.locked {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    .status-text {
+      color: var(--cream);
+      opacity: 0.8;
+    }
+
+    /* Position indicator */
+    .position-badge {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .position-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .position-number.first { color: var(--gold); text-shadow: 0 0 40px rgba(240,192,64,0.5); }
+    .position-number.other { color: var(--muted); }
+
+    .position-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Reconnect notice */
+    .reconnect-bar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      background: var(--red);
+      color: white;
+      text-align: center;
+      font-size: 13px;
+      z-index: 100;
+    }
+
+    /* Decorative grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="reconnect-bar" id="reconnectBar">Connection lost. Reconnecting...</div>
+
+  <div class="container">
+    <div id="loading">
+      <h2>Connecting...</h2>
+      <p>Waiting for team assignment</p>
+    </div>
+
+    <div class="team-badge" id="teamBadge">
+      <span class="label">Your Team</span>
+      <span class="team-name" id="teamName"></span>
+    </div>
+
+    <div class="buzz-wrapper" id="buzzWrapper">
+      <button class="buzz-btn" id="buzzBtn" onclick="handleBuzz()">
+        <div class="buzz-ring" id="buzzRing"></div>
+        <span class="btn-text">BUZZ</span>
+      </button>
+    </div>
+
+    <div class="position-badge" id="positionBadge">
+      <span class="position-number" id="positionNumber"></span>
+      <span class="position-label" id="positionLabel"></span>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText">Ready to buzz</span>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    var socket = io();
+    var myTeam = null;
+    var hasBuzzed = false;
+    var isLocked = false;
+
+    // Audio context for buzz sound
+    var audioCtx = null;
+    function playBuzzSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.2);
+      } catch(e) {}
+    }
+
+    // Request team on connect
+    socket.on('connect', function() {
+      document.getElementById('reconnectBar').style.display = 'none';
+      if (!myTeam) {
+        socket.emit('request-team');
+      }
+    });
+
+    socket.on('disconnect', function() {
+      document.getElementById('reconnectBar').style.display = 'block';
+    });
+
+    // Team assigned
+    socket.on('team-assigned', function(data) {
+      myTeam = data;
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('teamBadge').style.display = 'flex';
+      document.getElementById('buzzWrapper').style.display = 'flex';
+      document.getElementById('statusBar').style.display = 'flex';
+
+      document.getElementById('teamName').textContent = data.team.name;
+      document.title = data.team.name + ' - Buzzer';
+
+      // Set team background
+      if (data.team.bg) {
+        document.body.style.backgroundImage = 'url(' + data.team.bg + ')';
+      }
+    });
+
+    // Buzz handling
+    function handleBuzz() {
+      if (hasBuzzed || isLocked || !myTeam) return;
+      playBuzzSound();
+      socket.emit('buzz');
+
+      // Optimistic disable
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.add('disabled');
+      btn.querySelector('.btn-text').textContent = '...';
+    }
+
+    socket.on('buzz-confirmed', function(data) {
+      hasBuzzed = true;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.add('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZED';
+
+      // Show position
+      showPosition(data.position);
+
+      // Trigger ring animation
+      var ring = document.getElementById('buzzRing');
+      ring.classList.remove('active');
+      void ring.offsetWidth;
+      ring.classList.add('active');
+
+      // Vibrate on mobile
+      if (navigator.vibrate) navigator.vibrate(100);
+    });
+
+    socket.on('buzz-rejected', function(data) {
+      var btn = document.getElementById('buzzBtn');
+      if (!hasBuzzed) {
+        btn.classList.remove('disabled');
+        btn.querySelector('.btn-text').textContent = 'BUZZ';
+      }
+      updateStatus(data.reason, true);
+    });
+
+    // Buzz events from others
+    socket.on('buzz-event', function(data) {
+      if (!hasBuzzed) {
+        updateStatus(data.teamName + ' buzzed (#' + data.position + ')', false);
+      }
+    });
+
+    // Buzzer controls
+    socket.on('buzzers-reset', function() {
+      hasBuzzed = false;
+      isLocked = false;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.remove('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZ';
+      document.getElementById('positionBadge').style.display = 'none';
+      updateStatus('Ready to buzz', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    socket.on('buzzers-locked', function() {
+      isLocked = true;
+      if (!hasBuzzed) {
+        var btn = document.getElementById('buzzBtn');
+        btn.classList.add('disabled');
+        btn.querySelector('.btn-text').textContent = 'LOCKED';
+      }
+      updateStatus('Buzzers locked', true);
+      document.getElementById('statusDot').classList.add('locked');
+    });
+
+    socket.on('buzzers-unlocked', function() {
+      isLocked = false;
+      if (!hasBuzzed) {
+        var btn = document.getElementById('buzzBtn');
+        btn.classList.remove('disabled');
+        btn.querySelector('.btn-text').textContent = 'BUZZ';
+      }
+      updateStatus('Ready to buzz', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    socket.on('game-reset', function() {
+      hasBuzzed = false;
+      isLocked = false;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.remove('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZ';
+      document.getElementById('positionBadge').style.display = 'none';
+      updateStatus('Game reset - Ready!', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    function showPosition(pos) {
+      var badge = document.getElementById('positionBadge');
+      var num = document.getElementById('positionNumber');
+      var label = document.getElementById('positionLabel');
+
+      badge.style.display = 'flex';
+      num.textContent = '#' + pos;
+      num.className = 'position-number ' + (pos === 1 ? 'first' : 'other');
+
+      if (pos === 1) {
+        label.textContent = 'First!';
+      } else {
+        var suffix = pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th';
+        label.textContent = pos + suffix + ' to buzz';
+      }
+    }
+
+    function updateStatus(text, isWarning) {
+      var el = document.getElementById('statusText');
+      el.textContent = text;
+      el.style.color = isWarning ? 'var(--red)' : 'var(--cream)';
+    }
+  </script>
+</body>
 </html>

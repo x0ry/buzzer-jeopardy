@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host Controls - Jeopardy</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c14;
+      --surface: #161622;
+      --surface-2: #1e1e2e;
+      --border: rgba(255,255,255,0.06);
+      --gold: #f0c040;
+      --gold-dim: rgba(240,192,64,0.15);
+      --red: #e53935;
+      --red-dim: rgba(229,57,53,0.12);
+      --green: #43a047;
+      --green-dim: rgba(67,160,71,0.12);
+      --blue: #42a5f5;
+      --blue-dim: rgba(66,165,245,0.12);
+      --cream: #f5f0e8;
+      --muted: #777;
+      --text: #e0dbd2;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .header-stats .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-stats .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    /* Main layout */
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+      min-height: calc(100vh - 65px);
+    }
+
+    /* Left panel - buzz queue & scores */
+    .left-panel {
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Right panel - controls */
+    .right-panel {
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .left-panel .card {
+      background: var(--surface-2);
+    }
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+    .card-body {
+      padding: 16px 20px;
+    }
+
+    /* Buzz queue */
+    .buzz-queue-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .buzz-entry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .buzz-entry:last-child { border-bottom: none; }
+    .buzz-position {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .buzz-position.first {
+      background: var(--gold-dim);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(240,192,64,0.2);
+    }
+    .buzz-position.other {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+    .buzz-team {
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .buzz-time {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Scores grid */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .score-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .score-card.highlighted {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+    .score-card .score-team-name {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-card .score-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .score-card .score-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .score-card .score-actions button {
+      width: 32px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .score-card .score-actions button:hover {
+      background: rgba(255,255,255,0.08);
+    }
+    .score-card .score-actions .btn-add:hover {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .score-card .score-actions .btn-sub:hover {
+      background: var(--red-dim);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* Control buttons */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-group label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+    .btn:hover { background: rgba(255,255,255,0.08); }
+
+    .btn-gold {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border-color: rgba(240,192,64,0.2);
+    }
+    .btn-gold:hover { background: rgba(240,192,64,0.25); }
+
+    .btn-red {
+      background: var(--red-dim);
+      color: var(--red);
+      border-color: rgba(229,57,53,0.2);
+    }
+    .btn-red:hover { background: rgba(229,57,53,0.2); }
+
+    .btn-green {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: rgba(67,160,71,0.2);
+    }
+    .btn-green:hover { background: rgba(67,160,71,0.2); }
+
+    .btn-blue {
+      background: var(--blue-dim);
+      color: var(--blue);
+      border-color: rgba(66,165,245,0.2);
+    }
+    .btn-blue:hover { background: rgba(66,165,245,0.2); }
+
+    /* Activity log */
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .log-list::-webkit-scrollbar { width: 4px; }
+    .log-list::-webkit-scrollbar-track { background: transparent; }
+    .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .log-entry {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .log-msg { color: var(--text); }
+
+    /* Buzzer status indicator */
+    .buzzer-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .buzzer-status.unlocked {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+    .buzzer-status.locked {
+      background: var(--red-dim);
+      color: var(--red);
+    }
+    .buzzer-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .buzzer-status.unlocked .buzzer-status-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .buzzer-status.locked .buzzer-status-dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    /* Point value input */
+    .point-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .point-input-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+    .point-input-row input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+      .right-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .header { padding: 16px 20px; }
+      .left-panel { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Host Controls</h1>
+    <div class="header-stats">
+      <div class="stat">Players: <span class="stat-value" id="playerCount">0</span></div>
+      <div class="stat">Buzzes: <span class="stat-value" id="buzzCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="left-panel">
+      <!-- Buzz Queue -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Buzz Queue</h2>
+          <span id="buzzQueueCount" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">0 buzzes</span>
+        </div>
+        <div class="card-body" id="buzzQueueBody">
+          <div class="buzz-queue-empty">No buzzes yet. Waiting for players...</div>
+        </div>
+      </div>
+
+      <!-- Scores -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Scores</h2>
+          <div class="point-input-row" style="gap:6px">
+            <label style="font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:1px">PTS:</label>
+            <input type="number" id="pointValue" value="100" step="100" style="width:80px;padding:6px 8px;font-size:13px">
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="scores-grid" id="scoresGrid"></div>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Activity Log</h2>
+        </div>
+        <div class="card-body">
+          <div class="log-list" id="logList">
+            <div class="log-entry">
+              <span class="log-time">--:--</span>
+              <span class="log-msg" style="color:var(--muted)">Waiting for activity...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <!-- Buzzer Status -->
+      <div class="buzzer-status unlocked" id="buzzerStatus">
+        <span class="buzzer-status-dot"></span>
+        <span id="buzzerStatusText">Buzzers Unlocked</span>
+      </div>
+
+      <!-- Buzzer Controls -->
+      <div class="control-group">
+        <label>Buzzer Controls</label>
+        <button class="btn btn-gold" onclick="resetBuzzers()">Reset Buzzers</button>
+        <button class="btn btn-red" id="lockBtn" onclick="toggleLock()">Lock Buzzers</button>
+      </div>
+
+      <!-- Game Controls -->
+      <div class="control-group">
+        <label>Game</label>
+        <button class="btn btn-blue" onclick="window.open('/', '_blank')">Open Board</button>
+        <button class="btn btn-blue" onclick="window.open('/buzzer', '_blank')">Open Buzzer</button>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="control-group" style="margin-top:auto">
+        <label>Danger Zone</label>
+        <button class="btn btn-red" onclick="resetGame()">Reset Entire Game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    var socket = io();
+    var teams = [];
+    var scores = {};
+    var buzzLocked = false;
+    var buzzQueue = [];
+    var firstBuzzTime = null;
+
+    // Authenticate as host using secret from URL hash (e.g. /host#mysecret)
+    socket.on('connect', function() {
+      var secret = window.location.hash.slice(1);
+      if (secret) {
+        socket.emit('identify-host', secret);
+      } else {
+        socket.emit('identify-host', '');
+      }
+    });
+
+    socket.on('host-authenticated', function() {
+      console.log('Host authenticated successfully');
+    });
+
+    // Load team data
+    fetch('/api/teams')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        teams = data.teams;
+        buildScoreboard();
+        return fetch('/api/state');
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(state) {
+        scores = state.scores;
+        buzzLocked = state.buzzLocked;
+        document.getElementById('playerCount').textContent = state.players;
+        updateScoreDisplay();
+        updateLockUI();
+        if (state.buzzQueue.length > 0) {
+          buzzQueue = state.buzzQueue;
+          renderBuzzQueue();
+        }
+      });
+
+    function buildScoreboard() {
+      var grid = document.getElementById('scoresGrid');
+      var html = '';
+      teams.forEach(function(team, idx) {
+        html += '<div class="score-card" id="scoreCard' + idx + '">' +
+          '<div class="score-team-name">' + escapeHtml(team.name) + '</div>' +
+          '<div class="score-value" id="scoreVal' + idx + '">0</div>' +
+          '<div class="score-actions">' +
+            '<button class="btn-sub" onclick="adjustScore(' + idx + ', -1)">-</button>' +
+            '<button class="btn-add" onclick="adjustScore(' + idx + ', 1)">+</button>' +
+          '</div>' +
+        '</div>';
+      });
+      grid.innerHTML = html;
+    }
+
+    function updateScoreDisplay() {
+      teams.forEach(function(team, idx) {
+        var el = document.getElementById('scoreVal' + idx);
+        if (el) el.textContent = scores[idx] || 0;
+      });
+    }
+
+    function adjustScore(teamIdx, direction) {
+      var pts = parseInt(document.getElementById('pointValue').value) || 100;
+      socket.emit('update-score', { teamIndex: teamIdx, points: pts * direction });
+    }
+
+    function resetBuzzers() {
+      socket.emit('reset-buzzers');
+    }
+
+    function toggleLock() {
+      if (buzzLocked) {
+        socket.emit('unlock-buzzers');
+      } else {
+        socket.emit('lock-buzzers');
+      }
+    }
+
+    function resetGame() {
+      if (confirm('Reset all scores and buzzers? This cannot be undone.')) {
+        socket.emit('reset-game');
+      }
+    }
+
+    function updateLockUI() {
+      var status = document.getElementById('buzzerStatus');
+      var text = document.getElementById('buzzerStatusText');
+      var btn = document.getElementById('lockBtn');
+
+      if (buzzLocked) {
+        status.className = 'buzzer-status locked';
+        text.textContent = 'Buzzers Locked';
+        btn.textContent = 'Unlock Buzzers';
+        btn.className = 'btn btn-green';
+      } else {
+        status.className = 'buzzer-status unlocked';
+        text.textContent = 'Buzzers Unlocked';
+        btn.textContent = 'Lock Buzzers';
+        btn.className = 'btn btn-red';
+      }
+    }
+
+    function renderBuzzQueue() {
+      var body = document.getElementById('buzzQueueBody');
+      var count = document.getElementById('buzzQueueCount');
+      var buzzCountEl = document.getElementById('buzzCount');
+
+      if (buzzQueue.length === 0) {
+        body.innerHTML = '<div class="buzz-queue-empty">No buzzes yet. Waiting for players...</div>';
+        count.textContent = '0 buzzes';
+        buzzCountEl.textContent = '0';
+        firstBuzzTime = null;
+        return;
+      }
+
+      buzzCountEl.textContent = buzzQueue.length;
+      count.textContent = buzzQueue.length + (buzzQueue.length === 1 ? ' buzz' : ' buzzes');
+
+      var html = '';
+      buzzQueue.forEach(function(entry, idx) {
+        var timeDiff = '';
+        if (idx === 0) {
+          firstBuzzTime = entry.timestamp;
+          timeDiff = 'FIRST';
+        } else {
+          timeDiff = '+' + ((entry.timestamp - firstBuzzTime) / 1000).toFixed(2) + 's';
+        }
+
+        html += '<div class="buzz-entry">' +
+          '<span class="buzz-position ' + (idx === 0 ? 'first' : 'other') + '">' + (idx + 1) + '</span>' +
+          '<span class="buzz-team">' + escapeHtml(entry.teamName) + '</span>' +
+          '<span class="buzz-time">' + timeDiff + '</span>' +
+        '</div>';
+      });
+      body.innerHTML = html;
+
+      // Highlight first buzzer's score card
+      teams.forEach(function(team, idx) {
+        var card = document.getElementById('scoreCard' + idx);
+        if (card) card.classList.remove('highlighted');
+      });
+      if (buzzQueue.length > 0) {
+        var firstCard = document.getElementById('scoreCard' + buzzQueue[0].teamIndex);
+        if (firstCard) firstCard.classList.add('highlighted');
+      }
+    }
+
+    function addLog(msg) {
+      var list = document.getElementById('logList');
+      var now = new Date();
+      var time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
+
+      var entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = '<span class="log-time">' + time + '</span><span class="log-msg">' + escapeHtml(msg) + '</span>';
+
+      // Remove "waiting" placeholder
+      if (list.children.length === 1 && list.children[0].querySelector('.log-msg').style.color) {
+        list.innerHTML = '';
+      }
+
+      list.insertBefore(entry, list.firstChild);
+
+      // Cap at 50 entries
+      while (list.children.length > 50) {
+        list.removeChild(list.lastChild);
+      }
+    }
+
+    // Socket events
+    socket.on('buzz-event', function(data) {
+      buzzQueue = data.queue;
+      renderBuzzQueue();
+      addLog(data.teamName + ' buzzed (#' + data.position + ')');
+    });
+
+    socket.on('buzzers-reset', function() {
+      buzzQueue = [];
+      renderBuzzQueue();
+      buzzLocked = false;
+      updateLockUI();
+      addLog('Buzzers reset');
+    });
+
+    socket.on('buzzers-locked', function() {
+      buzzLocked = true;
+      updateLockUI();
+      addLog('Buzzers locked');
+    });
+
+    socket.on('buzzers-unlocked', function() {
+      buzzLocked = false;
+      updateLockUI();
+      addLog('Buzzers unlocked');
+    });
+
+    socket.on('score-updated', function(data) {
+      scores = data.allScores;
+      updateScoreDisplay();
+    });
+
+    socket.on('game-reset', function(data) {
+      scores = data.scores;
+      buzzQueue = [];
+      buzzLocked = false;
+      updateScoreDisplay();
+      renderBuzzQueue();
+      updateLockUI();
+      addLog('Game reset');
+    });
+
+    socket.on('player-joined', function(data) {
+      document.getElementById('playerCount').textContent = data.totalPlayers;
+      addLog(data.teamName + ' joined');
+    });
+
+    socket.on('player-left', function(data) {
+      document.getElementById('playerCount').textContent = data.totalPlayers;
+      addLog(data.teamName + ' disconnected');
+    });
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
