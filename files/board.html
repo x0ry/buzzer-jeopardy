@@ -5,327 +5,336 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Jeopardy</title>
 <link rel="shortcut icon" href="favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@500;700&family=Fredoka+One&family=Bubblegum+Sans&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #080810;
-    --board-bg: rgba(12,12,24,0.95);
-    --cell-bg: rgba(152,42,50,0.6);
-    --cell-hover: rgba(152,42,50,0.85);
-    --cell-used: rgba(40,40,60,0.3);
-    --header-bg: rgba(152,42,50,0.9);
-    --gold: #f0c040;
-    --gold-glow: rgba(240,192,64,0.4);
-    --red: #e53935;
-    --green: #43a047;
-    --cream: #f5f0e8;
-    --muted: #777;
-    --text: #e0dbd2;
-    --border: rgba(255,255,255,0.08);
+    --elf-green: #1a8c3a;
+    --elf-green-dark: #0f6128;
+    --elf-red: #c41e2a;
+    --elf-red-deep: #8b1520;
+    --gold: #ffd700;
+    --gold-warm: #f5b800;
+    --gold-glow: rgba(255,215,0,0.4);
+    --snow: #f0f4ff;
+    --cream: #fef8e8;
+    --sky: #0b1a3b;
+    --sky-mid: #132854;
+    --candy-red: #e8222e;
+    --wood: #5c3317;
+    --wood-light: #8b5e3c;
   }
 
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Outfit', sans-serif;
-    background: var(--bg);
-    background-image: url('./holidaylights2.jpg');
-    background-size: cover;
-    background-position: center;
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky-mid) 50%, #1a3a6a 100%);
     min-height: 100vh;
     overflow: hidden;
-    color: var(--cream);
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at center, rgba(8,8,16,0.75), rgba(8,8,16,0.95));
-    z-index: 0;
+    color: var(--snow);
   }
 
   .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; }
 
+  /* Snowfall */
+  .snowfall { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .snowflake {
+    position: absolute; top: -20px; color: white; opacity: 0;
+    animation: snowfall linear infinite;
+    text-shadow: 0 0 4px rgba(255,255,255,0.5);
+  }
+  @keyframes snowfall {
+    0% { opacity: 0; transform: translateX(0) rotate(0deg); }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateX(40px) rotate(360deg); top: 105vh; }
+  }
+
+  /* Christmas lights across top */
+  .lights-row {
+    position: fixed; top: 0; left: 0; right: 0; height: 36px;
+    z-index: 20; display: flex; justify-content: center; pointer-events: none;
+  }
+  .lights-wire { position: absolute; top: 6px; left: -5%; right: -5%; height: 2px; background: #333; }
+  .light-bulb {
+    position: relative; top: 5px;
+    width: 12px; height: 16px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    margin: 0 10px;
+    box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+    animation: glow-bulb 1.5s ease-in-out infinite alternate;
+  }
+  .light-bulb::before {
+    content: ''; position: absolute; top: -3px; left: 50%; transform: translateX(-50%);
+    width: 5px; height: 4px; background: #555; border-radius: 2px 2px 0 0;
+  }
+  .light-bulb:nth-child(4n+1) { color: #ff3333; background: #ff3333; animation-delay: 0s; }
+  .light-bulb:nth-child(4n+2) { color: #33cc33; background: #33cc33; animation-delay: 0.25s; }
+  .light-bulb:nth-child(4n+3) { color: #ffcc00; background: #ffcc00; animation-delay: 0.5s; }
+  .light-bulb:nth-child(4n)   { color: #3399ff; background: #3399ff; animation-delay: 0.75s; }
+  @keyframes glow-bulb { 0% { opacity: 0.5; filter: brightness(0.6); } 100% { opacity: 1; filter: brightness(1.4); } }
+
   /* Buzz notification banner */
   .buzz-banner {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    padding: 12px 24px;
-    text-align: center;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transform: translateY(-100%);
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    background: linear-gradient(135deg, var(--gold), #e6a817);
-    color: #1a1a2e;
-    box-shadow: 0 4px 30px rgba(240,192,64,0.4);
+    position: fixed; top: 36px; left: 50%; transform: translateX(-50%) translateY(-120%);
+    z-index: 100; padding: 12px 40px; text-align: center;
+    font-family: 'Fredoka One', cursive; font-size: 24px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--sky);
+    background: linear-gradient(135deg, var(--gold), var(--gold-warm));
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 6px 30px rgba(255,215,0,0.5);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
   }
-  .buzz-banner.visible { transform: translateY(0); }
+  .buzz-banner.visible { transform: translateX(-50%) translateY(0); }
 
-  /* Options screen */
+  /* Start screen */
   #options {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    gap: 24px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; height: 100vh; gap: 20px;
     animation: fadeIn 0.8s ease;
   }
   #options h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 48px;
-    color: var(--gold);
-    text-shadow: 0 0 40px var(--gold-glow);
-    letter-spacing: 2px;
+    font-family: 'Mountains of Christmas', cursive; font-size: 64px;
+    color: var(--gold); font-weight: 700;
+    text-shadow: 0 4px 20px rgba(255,215,0,0.5), 0 0 60px rgba(255,215,0,0.2);
+    text-align: center; line-height: 1.1;
   }
-  #options p {
-    color: var(--muted);
-    font-size: 14px;
+  #options p { color: rgba(240,244,255,0.5); font-size: 14px; }
+
+  /* Decorative holly around the title */
+  .holly {
+    display: inline-block; font-size: 40px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   }
 
   .start-btn {
-    padding: 16px 48px;
-    border: 2px solid var(--gold);
-    border-radius: 12px;
-    background: rgba(240,192,64,0.1);
-    color: var(--gold);
-    font-family: 'Outfit', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    padding: 18px 56px; border: 3px solid var(--gold);
+    border-radius: 50px; background: rgba(255,215,0,0.1);
+    color: var(--gold); font-family: 'Fredoka One', cursive;
+    font-size: 20px; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s ease;
+    box-shadow: 0 0 20px rgba(255,215,0,0.1);
   }
   .start-btn:hover {
-    background: rgba(240,192,64,0.2);
-    box-shadow: 0 0 30px var(--gold-glow);
+    background: rgba(255,215,0,0.2);
+    box-shadow: 0 0 40px rgba(255,215,0,0.3);
+    transform: scale(1.05);
   }
 
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
   /* Game board */
   #game {
-    display: none;
-    width: 88%;
-    max-width: 1200px;
-    margin: 20px auto 0;
-    border-collapse: separate;
-    border-spacing: 6px;
-    flex-shrink: 0;
+    display: none; width: 92%; max-width: 1100px;
+    margin: 48px auto 0; border-collapse: separate; border-spacing: 5px; flex-shrink: 0;
   }
 
   #game thead th {
-    background: var(--header-bg);
-    padding: 14px 8px;
-    text-align: center;
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--cream);
-    border-radius: 8px;
+    background: linear-gradient(180deg, var(--elf-green), var(--elf-green-dark));
+    padding: 12px 6px; text-align: center;
+    font-family: 'Mountains of Christmas', cursive; font-size: 20px; font-weight: 700;
+    color: var(--snow); border-radius: 10px 10px 4px 4px;
     letter-spacing: 1px;
     text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    border-bottom: 3px solid var(--gold-warm);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   }
 
   #game tbody td {
-    background: var(--cell-bg);
-    text-align: center;
-    vertical-align: middle;
-    padding: 12px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border: 2px solid transparent;
-    height: 70px;
+    background: linear-gradient(180deg, var(--elf-red), var(--elf-red-deep));
+    text-align: center; vertical-align: middle;
+    padding: 10px 6px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s ease;
+    border: 2px solid rgba(255,255,255,0.08);
+    height: 64px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
   }
 
   #game tbody td:hover:not(.dirty) {
-    background: var(--cell-hover);
     border-color: var(--gold);
-    box-shadow: 0 0 20px var(--gold-glow);
-    transform: scale(1.03);
+    box-shadow: 0 0 20px var(--gold-glow), 0 4px 12px rgba(0,0,0,0.3);
+    transform: scale(1.05);
+    background: linear-gradient(180deg, #d42b2b, var(--elf-red-deep));
   }
 
   #game tbody td.dirty {
-    background: var(--cell-used);
+    background: rgba(20,30,60,0.5);
+    border-color: rgba(255,255,255,0.03);
     cursor: default;
+    box-shadow: none;
   }
-  #game tbody td.dirty h3 {
-    opacity: 0.15;
-  }
+  #game tbody td.dirty h3 { opacity: 0.12; }
 
   #game tbody td h3 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--gold);
-    text-shadow: 0 0 12px var(--gold-glow);
-    margin: 0;
+    font-family: 'Fredoka One', cursive; font-size: 26px;
+    color: var(--gold); margin: 0;
+    text-shadow: 0 2px 8px rgba(255,215,0,0.4);
   }
 
   .hide { display: none; }
 
-  /* Prompt overlay (question/answer) */
+  /* Prompt overlay */
   #prompt {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at center, rgba(20,20,40,0.97), rgba(8,8,16,0.99));
-    z-index: 50;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    text-align: center;
+    display: none; position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(11,26,59,0.97), rgba(8,12,30,0.99));
+    z-index: 50; flex-direction: column; align-items: center;
+    justify-content: center; padding: 40px 24px; text-align: center;
     animation: fadeIn 0.4s ease;
   }
 
+  /* Decorative wreath frame around the answer */
+  #prompt::before {
+    content: '';
+    position: absolute;
+    width: min(600px, 80vw);
+    height: min(600px, 80vw);
+    border-radius: 50%;
+    border: 6px dashed rgba(26,140,58,0.2);
+    pointer-events: none;
+  }
+
   #answer {
-    font-family: 'Playfair Display', serif;
-    font-size: 42px;
-    font-weight: 700;
-    color: var(--cream);
-    line-height: 1.3;
-    max-width: 900px;
+    font-family: 'Bubblegum Sans', cursive; font-size: 40px; font-weight: 400;
+    color: var(--snow); line-height: 1.3; max-width: 800px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    position: relative;
   }
 
   #question {
     display: none;
-    font-family: 'Outfit', sans-serif;
-    font-size: 32px;
-    font-weight: 600;
-    color: var(--gold);
-    line-height: 1.4;
-    max-width: 900px;
-    margin-top: 30px;
+    font-family: 'Mountains of Christmas', cursive; font-size: 34px; font-weight: 700;
+    color: var(--gold); line-height: 1.3; max-width: 800px; margin-top: 24px;
+    text-shadow: 0 2px 12px rgba(255,215,0,0.4);
+    position: relative;
   }
 
   .prompt-actions {
-    margin-top: 40px;
-    display: flex;
-    gap: 16px;
+    margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    position: relative;
   }
 
   .prompt-btn {
-    padding: 12px 32px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: rgba(255,255,255,0.05);
-    color: var(--cream);
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.15s ease;
+    padding: 14px 32px; border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 50px; background: rgba(255,255,255,0.06);
+    color: var(--snow); font-family: 'Quicksand', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease;
   }
-  .prompt-btn:hover {
-    background: rgba(255,255,255,0.1);
-  }
+  .prompt-btn:hover { background: rgba(255,255,255,0.12); }
   .prompt-btn.gold {
-    border-color: rgba(240,192,64,0.3);
-    color: var(--gold);
-    background: rgba(240,192,64,0.08);
+    border-color: rgba(255,215,0,0.3); color: var(--gold);
+    background: rgba(255,215,0,0.06);
   }
-  .prompt-btn.gold:hover {
-    background: rgba(240,192,64,0.15);
-  }
+  .prompt-btn.gold:hover { background: rgba(255,215,0,0.15); }
 
   /* Scoreboard */
   #stats {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
     display: none;
-    background: rgba(12,12,24,0.92);
+    background: linear-gradient(180deg, rgba(11,26,59,0.95), rgba(8,12,30,0.98));
     backdrop-filter: blur(12px);
-    border-top: 1px solid var(--border);
-    padding: 10px 20px;
+    border-top: 3px solid var(--elf-green);
+    padding: 8px 12px;
   }
 
   .scoreboard-row {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
   }
 
   .score-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 80px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 72px; padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.06);
     transition: all 0.3s ease;
   }
   .score-item.buzz-highlight {
     border-color: var(--gold);
-    background: rgba(240,192,64,0.1);
+    background: rgba(255,215,0,0.08);
     box-shadow: 0 0 16px var(--gold-glow);
+    animation: highlight-pulse 0.5s ease;
+  }
+  @keyframes highlight-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
   }
 
   .score-team-name {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 90px;
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: rgba(240,244,255,0.45);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px;
   }
 
   .score-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--cream);
+    font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--gold);
   }
 
   .score-btns {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
+    display: flex; gap: 3px; margin-top: 3px;
   }
   .score-btns button {
-    width: 24px;
-    height: 22px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--text);
-    font-size: 14px;
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    line-height: 1;
+    width: 22px; height: 20px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; background: transparent; color: var(--snow);
+    font-size: 13px; cursor: pointer; font-family: 'Quicksand', sans-serif; line-height: 1;
   }
   .score-btns button:hover { background: rgba(255,255,255,0.08); }
-  .score-btns .s-add:hover { color: var(--green); border-color: var(--green); }
-  .score-btns .s-sub:hover { color: var(--red); border-color: var(--red); }
+  .score-btns .s-add:hover { color: var(--elf-green); border-color: var(--elf-green); }
+  .score-btns .s-sub:hover { color: var(--candy-red); border-color: var(--candy-red); }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    #options h1 { font-size: 40px; }
+    #game { width: 96%; margin-top: 42px; border-spacing: 3px; }
+    #game thead th { font-size: 13px; padding: 8px 4px; }
+    #game tbody td { height: 50px; padding: 6px 4px; }
+    #game tbody td h3 { font-size: 18px; }
+    .score-item { min-width: 58px; padding: 4px 6px; }
+    .score-value { font-size: 16px; }
+    .score-team-name { font-size: 8px; max-width: 55px; }
+    #answer { font-size: 28px; }
+    #question { font-size: 24px; }
+  }
+  @media (max-width: 480px) {
+    #options h1 { font-size: 30px; }
+    .holly { font-size: 24px; }
+    #game thead th { font-size: 11px; padding: 6px 2px; letter-spacing: 0; }
+    #game tbody td h3 { font-size: 15px; }
+    #game tbody td { height: 42px; }
+    .score-btns { display: none; }
+    .score-item { min-width: 48px; padding: 3px 4px; }
+    .score-value { font-size: 14px; }
+    .buzz-banner { font-size: 16px; padding: 10px 24px; }
+    #answer { font-size: 22px; }
+    #question { font-size: 20px; }
+    .prompt-btn { padding: 10px 20px; font-size: 13px; }
+  }
 </style>
 </head>
 
 <body>
+<div class="snowfall" id="snowfall"></div>
+
+<div class="lights-row">
+  <div class="lights-wire"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+</div>
+
 <div class="app">
   <div class="buzz-banner" id="buzzBanner"></div>
 
   <div id="options">
-    <h1>Christmas Jeopardy</h1>
+    <div><span class="holly">&#127876;</span></div>
+    <h1>Christmas<br>Jeopardy!</h1>
     <p>Press F11 for full-screen mode</p>
     <button class="start-btn" onclick="game.init()">Start Game</button>
   </div>
@@ -342,189 +351,39 @@
     </thead>
     <tbody>
       <tr>
-        <td id="tq00" class="cell clean" onclick="prompt.show('q00', 100)">
-          <h3>100</h3>
-          <div class="hide">
-            <div id="q00">What is a Blue Christmas?</div>
-            <div id="aq00">Elvis Presley sings about this kind of Christmas.</div>
-          </div>
-        </td>
-        <td id="tq01" class="cell clean" onclick="prompt.show('q01', 100)">
-          <h3>100</h3>
-          <div class="hide">
-            <div id="q01">What is give a kiss?</div>
-            <div id="aq01">You should do this underneath the mistletoe.</div>
-          </div>
-        </td>
-        <td id="tq02" class="cell clean" onclick="prompt.show('q02', 100)">
-          <h3>100</h3>
-          <div class="hide">
-            <div id="q02">What is The Ghost of Christmas Past?</div>
-            <div id="aq02">In "A Christmas Carol", this was the first ghost to appear to Scrooge.</div>
-          </div>
-        </td>
-        <td id="tq03" class="cell clean" onclick="prompt.show('q03', 100)">
-          <h3>100</h3>
-          <div class="hide">
-            <div id="q03">What is a Hula Hoop?</div>
-            <div id="aq03">Alvin wants this for Christmas.</div>
-          </div>
-        </td>
-        <td id="tq04" class="cell clean" onclick="prompt.show('q04', 100)">
-          <h3>100</h3>
-          <div class="hide">
-            <div id="q04">Who is Vixen?</div>
-            <div id="aq04">This reindeer's name begins with a V.</div>
-          </div>
-        </td>
+        <td id="tq00" class="cell clean" onclick="prompt.show('q00', 100)"><h3>100</h3><div class="hide"><div id="q00">What is a Blue Christmas?</div><div id="aq00">Elvis Presley sings about this kind of Christmas.</div></div></td>
+        <td id="tq01" class="cell clean" onclick="prompt.show('q01', 100)"><h3>100</h3><div class="hide"><div id="q01">What is give a kiss?</div><div id="aq01">You should do this underneath the mistletoe.</div></div></td>
+        <td id="tq02" class="cell clean" onclick="prompt.show('q02', 100)"><h3>100</h3><div class="hide"><div id="q02">What is The Ghost of Christmas Past?</div><div id="aq02">In "A Christmas Carol", this was the first ghost to appear to Scrooge.</div></div></td>
+        <td id="tq03" class="cell clean" onclick="prompt.show('q03', 100)"><h3>100</h3><div class="hide"><div id="q03">What is a Hula Hoop?</div><div id="aq03">Alvin wants this for Christmas.</div></div></td>
+        <td id="tq04" class="cell clean" onclick="prompt.show('q04', 100)"><h3>100</h3><div class="hide"><div id="q04">Who is Vixen?</div><div id="aq04">This reindeer's name begins with a V.</div></div></td>
       </tr>
       <tr>
-        <td id="tq10" class="cell clean" onclick="prompt.show('q10', 200)">
-          <h3>200</h3>
-          <div class="hide">
-            <div id="q10">What is a Button?</div>
-            <div id="aq10">Frosty's nose is made of this.</div>
-          </div>
-        </td>
-        <td id="tq11" class="cell clean" onclick="prompt.show('q11', 200)">
-          <h3>200</h3>
-          <div class="hide">
-            <div id="q11">What is Egg Nog?</div>
-            <div id="aq11">This popular drink is only available around Christmas.</div>
-          </div>
-        </td>
-        <td id="tq12" class="cell clean" onclick="prompt.show('q12', 200)">
-          <h3>200</h3>
-          <div class="hide">
-            <div id="q12">Who is Clarence?</div>
-            <div id="aq12">George Bailey's guardian angel.</div>
-          </div>
-        </td>
-        <td id="tq13" class="cell clean" onclick="prompt.show('q13', 200)">
-          <h3>200</h3>
-          <div class="hide">
-            <div id="q13">Who is Clarice?</div>
-            <div id="aq13">This reindeer helps Rudolph fly at the reindeer games.</div>
-          </div>
-        </td>
-        <td id="tq14" class="cell clean" onclick="prompt.show('q14', 200)">
-          <h3>200</h3>
-          <div class="hide">
-            <div id="q14">Who is Blitzen?</div>
-            <div id="aq14">This reindeer's name begins with a "B".</div>
-          </div>
-        </td>
+        <td id="tq10" class="cell clean" onclick="prompt.show('q10', 200)"><h3>200</h3><div class="hide"><div id="q10">What is a Button?</div><div id="aq10">Frosty's nose is made of this.</div></div></td>
+        <td id="tq11" class="cell clean" onclick="prompt.show('q11', 200)"><h3>200</h3><div class="hide"><div id="q11">What is Egg Nog?</div><div id="aq11">This popular drink is only available around Christmas.</div></div></td>
+        <td id="tq12" class="cell clean" onclick="prompt.show('q12', 200)"><h3>200</h3><div class="hide"><div id="q12">Who is Clarence?</div><div id="aq12">George Bailey's guardian angel.</div></div></td>
+        <td id="tq13" class="cell clean" onclick="prompt.show('q13', 200)"><h3>200</h3><div class="hide"><div id="q13">Who is Clarice?</div><div id="aq13">This reindeer helps Rudolph fly at the reindeer games.</div></div></td>
+        <td id="tq14" class="cell clean" onclick="prompt.show('q14', 200)"><h3>200</h3><div class="hide"><div id="q14">Who is Blitzen?</div><div id="aq14">This reindeer's name begins with a "B".</div></div></td>
       </tr>
       <tr>
-        <td id="tq20" class="cell clean" onclick="prompt.show('q20', 300)">
-          <h3>300</h3>
-          <div class="hide">
-            <div id="q20">What is My Two Front Teeth?</div>
-            <div id="aq20">All I want for Christmas is two of these.</div>
-          </div>
-        </td>
-        <td id="tq21" class="cell clean" onclick="prompt.show('q21', 300)">
-          <h3>300</h3>
-          <div class="hide">
-            <div id="q21">What is Kris Kringle?</div>
-            <div id="aq21">Santa's real name is this.</div>
-          </div>
-        </td>
-        <td id="tq22" class="cell clean" onclick="prompt.show('q22', 300)">
-          <h3>300</h3>
-          <div class="hide">
-            <div id="q22">What is Vermont?</div>
-            <div id="aq22">The movie White Christmas takes place in this state.</div>
-          </div>
-        </td>
-        <td id="tq23" class="cell clean" onclick="prompt.show('q23', 300)">
-          <h3>300</h3>
-          <div class="hide">
-            <div id="q23">Who is Donner?</div>
-            <div id="aq23">This reindeer is Rudolph's dad.</div>
-          </div>
-        </td>
-        <td id="tq24" class="cell clean" onclick="prompt.show('q24', 300)">
-          <h3>300</h3>
-          <div class="hide">
-            <div id="q24">What is ten lords-a-leaping?</div>
-            <div id="aq24">In the song, "The Twelve Days of Christmas" this is given on the 10th day.</div>
-          </div>
-        </td>
+        <td id="tq20" class="cell clean" onclick="prompt.show('q20', 300)"><h3>300</h3><div class="hide"><div id="q20">What is My Two Front Teeth?</div><div id="aq20">All I want for Christmas is two of these.</div></div></td>
+        <td id="tq21" class="cell clean" onclick="prompt.show('q21', 300)"><h3>300</h3><div class="hide"><div id="q21">What is Kris Kringle?</div><div id="aq21">Santa's real name is this.</div></div></td>
+        <td id="tq22" class="cell clean" onclick="prompt.show('q22', 300)"><h3>300</h3><div class="hide"><div id="q22">What is Vermont?</div><div id="aq22">The movie White Christmas takes place in this state.</div></div></td>
+        <td id="tq23" class="cell clean" onclick="prompt.show('q23', 300)"><h3>300</h3><div class="hide"><div id="q23">Who is Donner?</div><div id="aq23">This reindeer is Rudolph's dad.</div></div></td>
+        <td id="tq24" class="cell clean" onclick="prompt.show('q24', 300)"><h3>300</h3><div class="hide"><div id="q24">What is ten lords-a-leaping?</div><div id="aq24">In the song, "The Twelve Days of Christmas" this is given on the 10th day.</div></div></td>
       </tr>
       <tr>
-        <td id="tq30" class="cell clean" onclick="prompt.show('q30', 400)">
-          <h3>400</h3>
-          <div class="hide">
-            <div id="q30">What is a one horse open sleigh?</div>
-            <div id="aq30">It's fun to ride in this as we jingle all the way.</div>
-          </div>
-        </td>
-        <td id="tq31" class="cell clean" onclick="prompt.show('q31', 400)">
-          <h3>400</h3>
-          <div class="hide">
-            <div id="q31">What is Coca-Cola?</div>
-            <div id="aq31">This soda company was the first to use Santa Claus in an advertisement.</div>
-          </div>
-        </td>
-        <td id="tq32" class="cell clean" onclick="prompt.show('q32', 400)">
-          <h3>400</h3>
-          <div class="hide">
-            <div id="q32">Who is Hocus Pocus?</div>
-            <div id="aq32">The name of the rabbit in the magic hat in "Frosty the Snowman".</div>
-          </div>
-        </td>
-        <td id="tq33" class="cell clean" onclick="prompt.show('q33', 400)">
-          <h3>400</h3>
-          <div class="hide">
-            <div id="q33">Who is Charlie Brown?</div>
-            <div id="aq33">This cartoon character brings a tiny, little tree to his friends to decorate.</div>
-          </div>
-        </td>
-        <td id="tq34" class="cell clean" onclick="prompt.show('q34', 400)">
-          <h3>400</h3>
-          <div class="hide">
-            <div id="q34">What is 1843?</div>
-            <div id="aq34">The year the first commercial card was made.</div>
-          </div>
-        </td>
+        <td id="tq30" class="cell clean" onclick="prompt.show('q30', 400)"><h3>400</h3><div class="hide"><div id="q30">What is a one horse open sleigh?</div><div id="aq30">It's fun to ride in this as we jingle all the way.</div></div></td>
+        <td id="tq31" class="cell clean" onclick="prompt.show('q31', 400)"><h3>400</h3><div class="hide"><div id="q31">What is Coca-Cola?</div><div id="aq31">This soda company was the first to use Santa Claus in an advertisement.</div></div></td>
+        <td id="tq32" class="cell clean" onclick="prompt.show('q32', 400)"><h3>400</h3><div class="hide"><div id="q32">Who is Hocus Pocus?</div><div id="aq32">The name of the rabbit in the magic hat in "Frosty the Snowman".</div></div></td>
+        <td id="tq33" class="cell clean" onclick="prompt.show('q33', 400)"><h3>400</h3><div class="hide"><div id="q33">Who is Charlie Brown?</div><div id="aq33">This cartoon character brings a tiny, little tree to his friends to decorate.</div></div></td>
+        <td id="tq34" class="cell clean" onclick="prompt.show('q34', 400)"><h3>400</h3><div class="hide"><div id="q34">What is 1843?</div><div id="aq34">The year the first commercial card was made.</div></div></td>
       </tr>
       <tr>
-        <td id="tq40" class="cell clean" onclick="prompt.show('q40', 500)">
-          <h3>500</h3>
-          <div class="hide">
-            <div id="q40">What is a White Christmas?</div>
-            <div id="aq40">Bing Crosby is dreaming of this kind of Christmas.</div>
-          </div>
-        </td>
-        <td id="tq41" class="cell clean" onclick="prompt.show('q41', 500)">
-          <h3>500</h3>
-          <div class="hide">
-            <div id="q41">What is Germany?</div>
-            <div id="aq41">The gingerbread house came from this country.</div>
-          </div>
-        </td>
-        <td id="tq42" class="cell clean" onclick="prompt.show('q42', 500)">
-          <h3>500</h3>
-          <div class="hide">
-            <div id="q42">What is It's a Wonderful Life?</div>
-            <div id="aq42">This Christmas movie has been played more than any other.</div>
-          </div>
-        </td>
-        <td id="tq43" class="cell clean" onclick="prompt.show('q43', 500)">
-          <h3>500</h3>
-          <div class="hide">
-            <div id="q43">What is WhoVille?</div>
-            <div id="aq43">The Grinch stole all of the presents from this town.</div>
-          </div>
-        </td>
-        <td id="tq44" class="cell clean" onclick="prompt.show('q44', 500)">
-          <h3>500</h3>
-          <div class="hide">
-            <div id="q44">What is The Settlement?</div>
-            <div id="aq44">The capital of Christmas Island.</div>
-          </div>
-        </td>
+        <td id="tq40" class="cell clean" onclick="prompt.show('q40', 500)"><h3>500</h3><div class="hide"><div id="q40">What is a White Christmas?</div><div id="aq40">Bing Crosby is dreaming of this kind of Christmas.</div></div></td>
+        <td id="tq41" class="cell clean" onclick="prompt.show('q41', 500)"><h3>500</h3><div class="hide"><div id="q41">What is Germany?</div><div id="aq41">The gingerbread house came from this country.</div></div></td>
+        <td id="tq42" class="cell clean" onclick="prompt.show('q42', 500)"><h3>500</h3><div class="hide"><div id="q42">What is It's a Wonderful Life?</div><div id="aq42">This Christmas movie has been played more than any other.</div></div></td>
+        <td id="tq43" class="cell clean" onclick="prompt.show('q43', 500)"><h3>500</h3><div class="hide"><div id="q43">What is WhoVille?</div><div id="aq43">The Grinch stole all of the presents from this town.</div></div></td>
+        <td id="tq44" class="cell clean" onclick="prompt.show('q44', 500)"><h3>500</h3><div class="hide"><div id="q44">What is The Settlement?</div><div id="aq44">The capital of Christmas Island.</div></div></td>
       </tr>
     </tbody>
   </table>
@@ -545,22 +404,34 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
+  // Generate snowflakes
+  (function() {
+    var el = document.getElementById('snowfall');
+    var chars = ['*', '+'];
+    for (var i = 0; i < 35; i++) {
+      var f = document.createElement('div');
+      f.className = 'snowflake';
+      f.textContent = chars[Math.floor(Math.random() * chars.length)];
+      f.style.left = Math.random() * 100 + '%';
+      f.style.fontSize = (0.4 + Math.random() * 1) + 'em';
+      f.style.animationDuration = (6 + Math.random() * 12) + 's';
+      f.style.animationDelay = (Math.random() * 8) + 's';
+      el.appendChild(f);
+    }
+  })();
+
   var socket = io();
   var teamdata = { teams: [] };
   var game = {};
   var scores = {};
 
-  // Identify as board to get host privileges for score management
   socket.on('connect', function() {
     socket.emit('identify-board');
   });
 
-  // Load team data from server
   fetch('/api/teams')
     .then(function(res) { return res.json(); })
-    .then(function(data) {
-      teamdata = data;
-    });
+    .then(function(data) { teamdata = data; });
 
   game.current_points = 0;
   game.current_questionID = '';
@@ -604,32 +475,24 @@
     if (cell) cell.classList.add('dirty');
   }
 
-  // Prompt (question/answer display)
   var prompt = {};
 
   prompt.show = function(questionID, points) {
     var cell = document.getElementById('t' + questionID);
     if (cell && cell.classList.contains('dirty')) return;
-
     game.current_points = points;
     game.current_questionID = questionID;
-
     var qEl = document.getElementById(questionID);
     var aEl = document.getElementById('a' + questionID);
-
     document.getElementById('answer').textContent = aEl ? aEl.textContent : '';
     document.getElementById('question').textContent = qEl ? qEl.textContent : '';
     document.getElementById('question').style.display = 'none';
-
     var correctBtn = document.getElementById('correctResponseBtn');
     correctBtn.style.display = (qEl && qEl.textContent.length > 0) ? 'inline-block' : 'none';
-
     document.getElementById('prompt').style.display = 'flex';
-
-    // Auto-size answer text
     var answerEl = document.getElementById('answer');
     var len = answerEl.textContent.length;
-    answerEl.style.fontSize = len > 100 ? '28px' : len > 60 ? '36px' : '42px';
+    answerEl.style.fontSize = len > 100 ? '24px' : len > 60 ? '32px' : '40px';
   };
 
   prompt.hide = function() {
@@ -641,11 +504,8 @@
     markCurrentDirty();
   };
 
-  // Socket.IO: buzz notifications on the board
   socket.on('buzz-event', function(data) {
     showBuzzBanner(data.teamName + ' buzzed!');
-
-    // Highlight the team in scoreboard
     teamdata.teams.forEach(function(team, idx) {
       var item = document.getElementById('sItem' + idx);
       if (item) item.classList.remove('buzz-highlight');
@@ -678,7 +538,6 @@
       var item = document.getElementById('sItem' + idx);
       if (item) item.classList.remove('buzz-highlight');
     });
-    // Reset all cells
     document.querySelectorAll('.cell.dirty').forEach(function(cell) {
       cell.classList.remove('dirty');
     });
@@ -700,11 +559,8 @@
     document.getElementById('buzzBanner').classList.remove('visible');
   }
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      prompt.hide();
-    }
+    if (e.key === 'Escape') prompt.hide();
   });
 </script>
 </body>

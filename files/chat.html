@@ -4,22 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jeopardy - Video Display</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka+One&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Outfit', Arial, sans-serif;
-      background: #080810;
-      background-image: url('./holidaylights3.jpg');
-      background-size: cover;
-      background-position: center;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, #0b1a3b 0%, #091633 100%);
       overflow: hidden;
       height: 100vh;
     }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: rgba(8,8,16,0.5);
+
+    .snowfall { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .snowflake {
+      position: absolute; top: -10px; color: white; opacity: 0;
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { opacity: 0; transform: translateX(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.4; }
+      100% { opacity: 0; transform: translateX(30px); top: 105vh; }
     }
 
     .video-container {
@@ -34,18 +38,17 @@
 
     .video-container iframe {
       width: 90vw;
-      height: 80vh;
+      height: 85vh;
       border: none;
-      border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,215,0,0.1);
     }
 
     .hidden { display: none; }
 
-    /* Buzz feed */
     #buzzFeed {
       position: fixed;
-      bottom: 20px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
@@ -56,16 +59,17 @@
     }
 
     .buzz-toast {
-      padding: 10px 24px;
+      padding: 10px 28px;
       border-radius: 40px;
-      background: rgba(240,192,64,0.15);
+      background: rgba(255,215,0,0.12);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(240,192,64,0.2);
-      color: #f0c040;
+      border: 2px solid rgba(255,215,0,0.2);
+      color: #ffd700;
+      font-family: 'Fredoka One', cursive;
       font-size: 16px;
-      font-weight: 600;
       animation: toast-in 0.3s ease, toast-out 0.3s ease 3.7s forwards;
       white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
     }
 
     @keyframes toast-in {
@@ -79,6 +83,7 @@
   </style>
 </head>
 <body>
+  <div class="snowfall" id="snowfall"></div>
   <div class="video-container">
     <iframe id="videoFrame" class="hidden" allowfullscreen allow="autoplay"></iframe>
   </div>
@@ -86,17 +91,28 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    (function() {
+      var el = document.getElementById('snowfall');
+      for (var i = 0; i < 20; i++) {
+        var f = document.createElement('div');
+        f.className = 'snowflake';
+        f.textContent = '*';
+        f.style.left = Math.random() * 100 + '%';
+        f.style.fontSize = (0.4 + Math.random() * 0.8) + 'em';
+        f.style.animationDuration = (8 + Math.random() * 12) + 's';
+        f.style.animationDelay = (Math.random() * 10) + 's';
+        el.appendChild(f);
+      }
+    })();
+
     var socket = io();
     var teamdata = { teams: [] };
 
     fetch('/api/teams')
       .then(function(res) { return res.json(); })
-      .then(function(data) {
-        teamdata = data;
-      });
+      .then(function(data) { teamdata = data; });
 
     socket.on('buzz-event', function(data) {
-      // Show team video for first buzzer
       if (data.position === 1) {
         var team = teamdata.teams[data.teamIndex];
         if (team && team.url) {
@@ -105,8 +121,6 @@
           frame.classList.remove('hidden');
         }
       }
-
-      // Show buzz toast
       showBuzzToast(data.teamName + ' buzzed! (#' + data.position + ')');
     });
 
@@ -128,7 +142,6 @@
       toast.className = 'buzz-toast';
       toast.textContent = text;
       feed.appendChild(toast);
-
       setTimeout(function() {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
       }, 4000);

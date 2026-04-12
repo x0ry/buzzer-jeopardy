@@ -5,20 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Buzzer - Jeopardy</title>
   <link rel="shortcut icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@500;700&family=Fredoka+One&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #0a0a12;
-      --bg-card: #13131f;
-      --gold: #f0c040;
-      --gold-dim: #b8942e;
-      --red: #e53935;
-      --red-glow: #ff1744;
-      --green: #43a047;
-      --green-glow: #69f0ae;
-      --cream: #faf3e0;
-      --muted: #888;
-      --glass: rgba(255,255,255,0.04);
+      --elf-green: #1a8c3a;
+      --elf-green-light: #2bb651;
+      --elf-red: #d42b2b;
+      --elf-red-glow: #ff3344;
+      --gold: #ffd700;
+      --gold-warm: #f5b800;
+      --snow: #f0f4ff;
+      --cream: #fef8e8;
+      --candy-pink: #ff6b9d;
+      --candy-stripe-1: #e8222e;
+      --candy-stripe-2: #ffffff;
+      --sky: #0b1a3b;
+      --sky-mid: #132854;
+      --gingerbread: #a0522d;
+      --frosting: #fefefe;
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -26,9 +30,9 @@
     html, body {
       height: 100%;
       overflow: hidden;
-      font-family: 'Outfit', sans-serif;
-      background: var(--bg-deep);
-      color: var(--cream);
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-mid) 40%, #1a3a6a 100%);
+      color: var(--snow);
       -webkit-user-select: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -39,17 +43,101 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-size: cover;
-      background-position: center;
-      transition: background-image 0.6s ease;
     }
 
-    body::before {
-      content: '';
+    /* Snowfall */
+    .snowfall {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10,10,18,0.7) 0%, rgba(10,10,18,0.92) 100%);
+      pointer-events: none;
       z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: white;
+      font-size: 1em;
+      opacity: 0;
+      animation: snowfall linear infinite;
+      text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    }
+    @keyframes snowfall {
+      0% { opacity: 0; transform: translateX(0) rotate(0deg); }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.6; }
+      100% { opacity: 0; transform: translateX(60px) rotate(360deg); top: 105vh; }
+    }
+
+    /* Stars twinkling in the sky */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Christmas lights string at top */
+    .lights-string {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .lights-wire {
+      position: absolute;
+      top: 8px;
+      left: -5%;
+      right: -5%;
+      height: 2px;
+      background: #333;
+      border-radius: 50%;
+    }
+    .light-bulb {
+      position: relative;
+      top: 6px;
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin: 0 12px;
+      box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+      animation: glow 1.5s ease-in-out infinite alternate;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 5px;
+      background: #555;
+      border-radius: 2px 2px 0 0;
+    }
+    .light-bulb:nth-child(4n+1) { color: #ff3333; background: #ff3333; animation-delay: 0s; }
+    .light-bulb:nth-child(4n+2) { color: #33cc33; background: #33cc33; animation-delay: 0.3s; }
+    .light-bulb:nth-child(4n+3) { color: #ffcc00; background: #ffcc00; animation-delay: 0.6s; }
+    .light-bulb:nth-child(4n) { color: #3399ff; background: #3399ff; animation-delay: 0.9s; }
+    @keyframes glow {
+      0% { opacity: 0.6; filter: brightness(0.7); }
+      100% { opacity: 1; filter: brightness(1.3); }
     }
 
     .container {
@@ -62,30 +150,43 @@
       height: 100%;
       width: 100%;
       max-width: 480px;
-      padding: 24px;
-      gap: 24px;
+      padding: 50px 24px 24px;
+      gap: 16px;
     }
 
     /* Loading state */
     #loading {
       text-align: center;
-      animation: pulse 1.5s ease-in-out infinite;
+      animation: bounce-gentle 2s ease-in-out infinite;
     }
     #loading h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 36px;
       color: var(--gold);
-      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(255,215,0,0.4), 0 0 30px rgba(255,215,0,0.2);
     }
     #loading p {
-      color: var(--muted);
+      color: rgba(240,244,255,0.6);
       margin-top: 8px;
       font-size: 14px;
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+    /* Elf loading spinner */
+    #loading::after {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      margin: 16px auto 0;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: var(--elf-green-light);
+      border-right-color: var(--elf-red);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
 
     /* Team badge */
@@ -93,20 +194,21 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
     }
     .team-badge .label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 3px;
-      color: var(--muted);
+      letter-spacing: 4px;
+      color: rgba(240,244,255,0.5);
+      font-weight: 700;
     }
     .team-badge .team-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 32px;
-      font-weight: 900;
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 38px;
+      font-weight: 700;
       color: var(--gold);
-      text-shadow: 0 0 30px rgba(240,192,64,0.3);
+      text-shadow: 0 2px 12px rgba(255,215,0,0.5), 0 0 40px rgba(255,215,0,0.15);
       text-align: center;
       line-height: 1.1;
     }
@@ -116,120 +218,190 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
+    }
+
+    .buzz-btn-outer {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
+
+    /* Ornament cap on top of button */
+    .ornament-cap {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 20px;
+      background: var(--gold-warm);
+      border-radius: 4px 4px 0 0;
+      z-index: 3;
+      box-shadow: 0 0 8px rgba(245,184,0,0.4);
+    }
+    .ornament-cap::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--gold-warm);
+      border-radius: 50%;
+      background: transparent;
     }
 
     .buzz-btn {
       position: relative;
-      width: 220px;
-      height: 220px;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       border: none;
       cursor: pointer;
       outline: none;
-      background: radial-gradient(circle at 40% 35%, #ff3d3d, #b71c1c);
+      background: radial-gradient(circle at 38% 32%, #ff4444, #cc1111 50%, #990000);
       box-shadow:
-        0 8px 0 #7f0000,
-        0 12px 40px rgba(229,57,53,0.4),
-        inset 0 -4px 12px rgba(0,0,0,0.3),
-        inset 0 4px 12px rgba(255,255,255,0.1);
+        0 10px 0 #6b0000,
+        0 14px 40px rgba(212,43,43,0.5),
+        0 0 60px rgba(255,51,68,0.2),
+        inset 0 -6px 16px rgba(0,0,0,0.3),
+        inset 0 6px 16px rgba(255,255,255,0.15);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
       -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
     }
 
+    /* Glossy shine */
     .buzz-btn::before {
       content: '';
       position: absolute;
-      top: 14%;
-      left: 22%;
-      width: 30%;
-      height: 20%;
-      background: radial-gradient(ellipse, rgba(255,255,255,0.35), transparent);
+      top: 10%;
+      left: 18%;
+      width: 35%;
+      height: 25%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.45), transparent);
       border-radius: 50%;
       pointer-events: none;
     }
 
+    /* Snow sprinkle on the button */
+    .buzz-btn::after {
+      content: '';
+      position: absolute;
+      top: 5%;
+      left: 30%;
+      width: 40%;
+      height: 8%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.2), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
     .buzz-btn .btn-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 42px;
-      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      font-size: 44px;
       color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-      letter-spacing: 3px;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.15);
+      letter-spacing: 4px;
       text-transform: uppercase;
       pointer-events: none;
     }
 
     .buzz-btn:active:not(.disabled) {
-      transform: translateY(6px);
+      transform: translateY(8px);
       box-shadow:
-        0 2px 0 #7f0000,
-        0 4px 20px rgba(229,57,53,0.3),
+        0 2px 0 #6b0000,
+        0 4px 20px rgba(212,43,43,0.3),
         inset 0 -2px 8px rgba(0,0,0,0.3),
-        inset 0 4px 12px rgba(255,255,255,0.1);
+        inset 0 6px 16px rgba(255,255,255,0.15);
     }
 
     .buzz-btn.disabled {
-      background: radial-gradient(circle at 40% 35%, #555, #333);
+      background: radial-gradient(circle at 38% 32%, #667788, #445566 50%, #334455);
       box-shadow:
-        0 8px 0 #222,
-        0 12px 20px rgba(0,0,0,0.3),
-        inset 0 -4px 12px rgba(0,0,0,0.3);
+        0 10px 0 #223344,
+        0 14px 20px rgba(0,0,0,0.3),
+        inset 0 -6px 16px rgba(0,0,0,0.3);
       cursor: not-allowed;
     }
-    .buzz-btn.disabled .btn-text {
-      opacity: 0.4;
-    }
+    .buzz-btn.disabled .btn-text { opacity: 0.5; }
 
-    /* Buzz ring animation */
+    /* Buzz ring animation - green & red concentric */
     .buzz-ring {
       position: absolute;
-      inset: -4px;
+      inset: -6px;
       border-radius: 50%;
-      border: 3px solid transparent;
+      border: 4px solid transparent;
       pointer-events: none;
     }
 
-    @keyframes ring-pulse {
-      0% { transform: scale(1); border-color: var(--red-glow); opacity: 1; }
-      100% { transform: scale(1.6); border-color: var(--red-glow); opacity: 0; }
+    @keyframes ring-burst {
+      0% { transform: scale(1); border-color: var(--gold); opacity: 1; }
+      50% { border-color: var(--elf-green-light); }
+      100% { transform: scale(1.8); border-color: var(--elf-red); opacity: 0; }
+    }
+    .buzz-ring.active { animation: ring-burst 0.7s ease-out forwards; }
+
+    /* Confetti burst on first place */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+    }
+    @keyframes confetti-fall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
     }
 
-    .buzz-ring.active {
-      animation: ring-pulse 0.6s ease-out forwards;
-    }
-
-    /* Status bar */
+    /* Status bar - candy cane themed */
     .status-bar {
       display: none;
       align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
+      gap: 10px;
+      padding: 10px 22px;
       border-radius: 40px;
-      background: var(--glass);
+      background: rgba(255,255,255,0.08);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.1);
       font-size: 14px;
+      font-weight: 700;
       min-height: 44px;
       transition: all 0.3s ease;
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green-glow);
+      background: var(--elf-green-light);
+      box-shadow: 0 0 10px var(--elf-green-light);
       flex-shrink: 0;
+      animation: dot-pulse 2s ease-in-out infinite;
     }
     .status-dot.locked {
-      background: var(--red);
-      box-shadow: 0 0 8px var(--red-glow);
+      background: var(--elf-red);
+      box-shadow: 0 0 10px var(--elf-red-glow);
+      animation: none;
+    }
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 6px var(--elf-green-light); }
+      50% { box-shadow: 0 0 16px var(--elf-green-light), 0 0 24px rgba(43,182,81,0.3); }
     }
 
     .status-text {
-      color: var(--cream);
-      opacity: 0.8;
+      color: var(--snow);
+      opacity: 0.9;
     }
 
     /* Position indicator */
@@ -238,64 +410,140 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .position-number {
-      font-family: 'Playfair Display', serif;
-      font-size: 72px;
-      font-weight: 900;
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 80px;
+      font-weight: 700;
       line-height: 1;
     }
-    .position-number.first { color: var(--gold); text-shadow: 0 0 40px rgba(240,192,64,0.5); }
-    .position-number.other { color: var(--muted); }
+    .position-number.first {
+      color: var(--gold);
+      text-shadow: 0 0 40px rgba(255,215,0,0.6), 0 4px 12px rgba(0,0,0,0.3);
+      animation: winner-glow 1s ease-in-out infinite alternate;
+    }
+    .position-number.other { color: rgba(240,244,255,0.5); }
+
+    @keyframes winner-glow {
+      0% { text-shadow: 0 0 30px rgba(255,215,0,0.4), 0 4px 12px rgba(0,0,0,0.3); }
+      100% { text-shadow: 0 0 60px rgba(255,215,0,0.8), 0 0 80px rgba(255,215,0,0.3), 0 4px 12px rgba(0,0,0,0.3); }
+    }
 
     .position-label {
-      font-size: 13px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 16px;
       text-transform: uppercase;
       letter-spacing: 3px;
-      color: var(--muted);
+    }
+    .position-label.first-label {
+      color: var(--gold);
+    }
+    .position-label.other-label {
+      color: rgba(240,244,255,0.4);
     }
 
     @keyframes pop-in {
-      0% { transform: scale(0.5); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
     /* Reconnect notice */
     .reconnect-bar {
       display: none;
       position: fixed;
-      top: 0;
+      top: 40px;
       left: 0;
       right: 0;
-      padding: 8px;
-      background: var(--red);
+      padding: 10px;
+      background: linear-gradient(90deg, var(--elf-red), #aa1111);
       color: white;
       text-align: center;
       font-size: 13px;
+      font-weight: 700;
       z-index: 100;
+      letter-spacing: 1px;
     }
 
-    /* Decorative grain */
-    body::after {
-      content: '';
+    /* Ground / snow at bottom */
+    .ground {
       position: fixed;
-      inset: 0;
-      opacity: 0.03;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: white;
+      border-radius: 60% 60% 0 0 / 100% 100% 0 0;
       z-index: 0;
+      box-shadow: 0 -10px 30px rgba(255,255,255,0.15);
+    }
+    .ground::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 20%;
+      height: 55px;
+      background: white;
+      border-radius: 60% 60% 0 0;
+    }
+    .ground::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 15%;
+      width: 25%;
+      height: 50px;
+      background: white;
+      border-radius: 50% 50% 0 0;
+    }
+
+    /* Responsive */
+    @media (max-height: 600px) {
+      .container { gap: 10px; padding-top: 44px; }
+      .buzz-btn-outer { width: 180px; height: 180px; }
+      .buzz-btn .btn-text { font-size: 32px; }
+      .team-badge .team-name { font-size: 28px; }
+      .position-number { font-size: 56px; }
+    }
+    @media (max-width: 360px) {
+      .buzz-btn-outer { width: 200px; height: 200px; }
+      .buzz-btn .btn-text { font-size: 36px; }
+      .team-badge .team-name { font-size: 30px; }
     }
   </style>
 </head>
 <body>
   <div class="reconnect-bar" id="reconnectBar">Connection lost. Reconnecting...</div>
 
+  <!-- Christmas lights string -->
+  <div class="lights-string">
+    <div class="lights-wire"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  </div>
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Snowfall -->
+  <div class="snowfall" id="snowfall"></div>
+
+  <!-- Confetti container for first-place bursts -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- Snow ground -->
+  <div class="ground"></div>
+
   <div class="container">
     <div id="loading">
-      <h2>Connecting...</h2>
-      <p>Waiting for team assignment</p>
+      <h2>Merry Buzzing!</h2>
+      <p>Finding your team...</p>
     </div>
 
     <div class="team-badge" id="teamBadge">
@@ -304,10 +552,13 @@
     </div>
 
     <div class="buzz-wrapper" id="buzzWrapper">
-      <button class="buzz-btn" id="buzzBtn" onclick="handleBuzz()">
-        <div class="buzz-ring" id="buzzRing"></div>
-        <span class="btn-text">BUZZ</span>
-      </button>
+      <div class="buzz-btn-outer">
+        <div class="ornament-cap"></div>
+        <button class="buzz-btn" id="buzzBtn" onclick="handleBuzz()">
+          <div class="buzz-ring" id="buzzRing"></div>
+          <span class="btn-text">BUZZ</span>
+        </button>
+      </div>
     </div>
 
     <div class="position-badge" id="positionBadge">
@@ -323,31 +574,93 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    // Generate stars
+    (function() {
+      var starsEl = document.getElementById('stars');
+      for (var i = 0; i < 50; i++) {
+        var star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 60 + '%';
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        star.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        var size = 1 + Math.random() * 3;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        starsEl.appendChild(star);
+      }
+    })();
+
+    // Generate snowflakes
+    (function() {
+      var snowEl = document.getElementById('snowfall');
+      var flakes = ['*', '+'];
+      for (var i = 0; i < 40; i++) {
+        var flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.fontSize = (0.5 + Math.random() * 1.2) + 'em';
+        flake.style.animationDuration = (5 + Math.random() * 10) + 's';
+        flake.style.animationDelay = (Math.random() * 10) + 's';
+        snowEl.appendChild(flake);
+      }
+    })();
+
+    // Confetti burst
+    function burstConfetti() {
+      var container = document.getElementById('confettiContainer');
+      var colors = ['#ff3333', '#33cc33', '#ffcc00', '#3399ff', '#ff6b9d', '#ffd700', '#ffffff'];
+      for (var i = 0; i < 60; i++) {
+        var piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = (30 + Math.random() * 40) + '%';
+        piece.style.top = (20 + Math.random() * 20) + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (6 + Math.random() * 8) + 'px';
+        piece.style.height = (6 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animation = 'confetti-fall ' + (1.5 + Math.random() * 2) + 's ease-out forwards';
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(piece);
+        (function(el) {
+          setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
+        })(piece);
+      }
+    }
+
     var socket = io();
     var myTeam = null;
     var hasBuzzed = false;
     var isLocked = false;
 
-    // Audio context for buzz sound
+    // Jingle bell buzz sound
     var audioCtx = null;
     function playBuzzSound() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        var osc = audioCtx.createOscillator();
+        // Bell-like tone
+        var osc1 = audioCtx.createOscillator();
+        var osc2 = audioCtx.createOscillator();
         var gain = audioCtx.createGain();
-        osc.connect(gain);
+        osc1.connect(gain);
+        osc2.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-        osc.start(audioCtx.currentTime);
-        osc.stop(audioCtx.currentTime + 0.2);
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        osc1.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+        osc2.frequency.setValueAtTime(1800, audioCtx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc1.start(audioCtx.currentTime);
+        osc2.start(audioCtx.currentTime);
+        osc1.stop(audioCtx.currentTime + 0.3);
+        osc2.stop(audioCtx.currentTime + 0.3);
       } catch(e) {}
     }
 
-    // Request team on connect
     socket.on('connect', function() {
       document.getElementById('reconnectBar').style.display = 'none';
       if (!myTeam) {
@@ -359,31 +672,20 @@
       document.getElementById('reconnectBar').style.display = 'block';
     });
 
-    // Team assigned
     socket.on('team-assigned', function(data) {
       myTeam = data;
-
       document.getElementById('loading').style.display = 'none';
       document.getElementById('teamBadge').style.display = 'flex';
       document.getElementById('buzzWrapper').style.display = 'flex';
       document.getElementById('statusBar').style.display = 'flex';
-
       document.getElementById('teamName').textContent = data.team.name;
       document.title = data.team.name + ' - Buzzer';
-
-      // Set team background
-      if (data.team.bg) {
-        document.body.style.backgroundImage = 'url(' + data.team.bg + ')';
-      }
     });
 
-    // Buzz handling
     function handleBuzz() {
       if (hasBuzzed || isLocked || !myTeam) return;
       playBuzzSound();
       socket.emit('buzz');
-
-      // Optimistic disable
       var btn = document.getElementById('buzzBtn');
       btn.classList.add('disabled');
       btn.querySelector('.btn-text').textContent = '...';
@@ -394,18 +696,15 @@
       var btn = document.getElementById('buzzBtn');
       btn.classList.add('disabled');
       btn.querySelector('.btn-text').textContent = 'BUZZED';
-
-      // Show position
       showPosition(data.position);
 
-      // Trigger ring animation
       var ring = document.getElementById('buzzRing');
       ring.classList.remove('active');
       void ring.offsetWidth;
       ring.classList.add('active');
 
-      // Vibrate on mobile
-      if (navigator.vibrate) navigator.vibrate(100);
+      if (data.position === 1) burstConfetti();
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     });
 
     socket.on('buzz-rejected', function(data) {
@@ -417,14 +716,12 @@
       updateStatus(data.reason, true);
     });
 
-    // Buzz events from others
     socket.on('buzz-event', function(data) {
       if (!hasBuzzed) {
-        updateStatus(data.teamName + ' buzzed (#' + data.position + ')', false);
+        updateStatus(data.teamName + ' buzzed! (#' + data.position + ')', false);
       }
     });
 
-    // Buzzer controls
     socket.on('buzzers-reset', function() {
       hasBuzzed = false;
       isLocked = false;
@@ -465,7 +762,7 @@
       btn.classList.remove('disabled');
       btn.querySelector('.btn-text').textContent = 'BUZZ';
       document.getElementById('positionBadge').style.display = 'none';
-      updateStatus('Game reset - Ready!', false);
+      updateStatus('New round! Ready to buzz', false);
       document.getElementById('statusDot').classList.remove('locked');
     });
 
@@ -473,23 +770,23 @@
       var badge = document.getElementById('positionBadge');
       var num = document.getElementById('positionNumber');
       var label = document.getElementById('positionLabel');
-
       badge.style.display = 'flex';
       num.textContent = '#' + pos;
       num.className = 'position-number ' + (pos === 1 ? 'first' : 'other');
-
       if (pos === 1) {
         label.textContent = 'First!';
+        label.className = 'position-label first-label';
       } else {
         var suffix = pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th';
         label.textContent = pos + suffix + ' to buzz';
+        label.className = 'position-label other-label';
       }
     }
 
     function updateStatus(text, isWarning) {
       var el = document.getElementById('statusText');
       el.textContent = text;
-      el.style.color = isWarning ? 'var(--red)' : 'var(--cream)';
+      el.style.color = isWarning ? '#ff6b6b' : 'var(--snow)';
     }
   </script>
 </body>

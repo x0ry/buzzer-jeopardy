@@ -5,54 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Host Controls - Jeopardy</title>
   <link rel="shortcut icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@500;700&family=Fredoka+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c0c14;
-      --surface: #161622;
-      --surface-2: #1e1e2e;
-      --border: rgba(255,255,255,0.06);
-      --gold: #f0c040;
-      --gold-dim: rgba(240,192,64,0.15);
-      --red: #e53935;
-      --red-dim: rgba(229,57,53,0.12);
-      --green: #43a047;
-      --green-dim: rgba(67,160,71,0.12);
-      --blue: #42a5f5;
-      --blue-dim: rgba(66,165,245,0.12);
-      --cream: #f5f0e8;
-      --muted: #777;
-      --text: #e0dbd2;
+      --elf-green: #1a8c3a;
+      --elf-green-dim: rgba(26,140,58,0.12);
+      --elf-red: #c41e2a;
+      --elf-red-dim: rgba(196,30,42,0.12);
+      --gold: #ffd700;
+      --gold-dim: rgba(255,215,0,0.1);
+      --gold-warm: #f5b800;
+      --snow: #f0f4ff;
+      --cream: #fef8e8;
+      --sky: #0b1a3b;
+      --sky-surface: #0f2249;
+      --sky-surface-2: #142d5a;
+      --blue-light: #42a5f5;
+      --blue-dim: rgba(66,165,245,0.1);
+      --border: rgba(255,255,255,0.07);
+      --muted: rgba(240,244,255,0.4);
+      --text: rgba(240,244,255,0.85);
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Outfit', sans-serif;
-      background: var(--bg);
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, #091633 100%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
     }
 
-    /* Header */
+    /* Header with garland */
     .header {
-      padding: 20px 32px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      border-bottom: 3px solid var(--elf-green);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: var(--sky-surface);
+      position: relative;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, var(--elf-red), var(--elf-red) 20px, var(--elf-green) 20px, var(--elf-green) 40px);
     }
     .header h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 22px;
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 24px;
       color: var(--gold);
-      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(255,215,0,0.3);
     }
     .header-stats {
       display: flex;
-      gap: 20px;
+      gap: 16px;
       font-size: 13px;
       color: var(--muted);
     }
@@ -64,81 +76,75 @@
     .header-stats .stat-value {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 600;
-      color: var(--cream);
+      color: var(--snow);
     }
 
     /* Main layout */
     .main {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 320px;
       gap: 0;
-      min-height: calc(100vh - 65px);
+      min-height: calc(100vh - 70px);
     }
 
-    /* Left panel - buzz queue & scores */
     .left-panel {
-      padding: 24px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Right panel - controls */
-    .right-panel {
-      border-left: 1px solid var(--border);
-      background: var(--surface);
-      padding: 24px;
+      padding: 20px 24px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
+    .right-panel {
+      border-left: 1px solid var(--border);
+      background: var(--sky-surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     /* Cards */
     .card {
-      background: var(--surface);
+      background: var(--sky-surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
     }
-    .left-panel .card {
-      background: var(--surface-2);
-    }
     .card-header {
-      padding: 14px 20px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .card-header h2 {
+      font-family: 'Fredoka One', cursive;
       font-size: 14px;
-      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 2px;
       color: var(--muted);
     }
-    .card-body {
-      padding: 16px 20px;
-    }
+    .card-body { padding: 14px 18px; }
 
     /* Buzz queue */
     .buzz-queue-empty {
       text-align: center;
-      padding: 40px 20px;
+      padding: 32px 20px;
       color: var(--muted);
       font-size: 14px;
+      font-weight: 700;
     }
     .buzz-entry {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px 0;
+      gap: 12px;
+      padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
     .buzz-entry:last-child { border-bottom: none; }
     .buzz-position {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -151,15 +157,16 @@
     .buzz-position.first {
       background: var(--gold-dim);
       color: var(--gold);
-      box-shadow: 0 0 12px rgba(240,192,64,0.2);
+      box-shadow: 0 0 16px rgba(255,215,0,0.2);
     }
     .buzz-position.other {
-      background: rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.04);
       color: var(--muted);
     }
     .buzz-team {
-      font-weight: 600;
+      font-family: 'Fredoka One', cursive;
       font-size: 16px;
+      color: var(--snow);
     }
     .buzz-time {
       margin-left: auto;
@@ -171,40 +178,40 @@
     /* Scores grid */
     .scores-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
     }
     .score-card {
       background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
       text-align: center;
-      transition: border-color 0.2s;
+      transition: all 0.25s ease;
     }
     .score-card.highlighted {
       border-color: var(--gold);
       background: var(--gold-dim);
+      box-shadow: 0 0 16px rgba(255,215,0,0.15);
     }
     .score-card .score-team-name {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .score-card .score-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 26px;
-      font-weight: 600;
-      color: var(--cream);
+      font-family: 'Fredoka One', cursive;
+      font-size: 28px;
+      color: var(--gold);
     }
     .score-card .score-actions {
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       gap: 6px;
       justify-content: center;
@@ -213,7 +220,7 @@
       width: 32px;
       height: 28px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
       color: var(--text);
       font-size: 16px;
@@ -222,26 +229,27 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .score-card .score-actions button:hover {
-      background: rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.06);
     }
     .score-card .score-actions .btn-add:hover {
-      background: var(--green-dim);
-      color: var(--green);
-      border-color: var(--green);
+      background: var(--elf-green-dim);
+      color: var(--elf-green);
+      border-color: var(--elf-green);
     }
     .score-card .score-actions .btn-sub:hover {
-      background: var(--red-dim);
-      color: var(--red);
-      border-color: var(--red);
+      background: var(--elf-red-dim);
+      color: var(--elf-red);
+      border-color: var(--elf-red);
     }
 
-    /* Control buttons */
+    /* Buttons */
     .control-group {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .control-group label {
+      font-family: 'Fredoka One', cursive;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 2px;
@@ -253,60 +261,59 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--sky-surface-2);
       color: var(--text);
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Quicksand', sans-serif;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
       width: 100%;
     }
-    .btn:hover { background: rgba(255,255,255,0.08); }
+    .btn:hover { background: rgba(255,255,255,0.06); }
 
     .btn-gold {
       background: var(--gold-dim);
       color: var(--gold);
-      border-color: rgba(240,192,64,0.2);
+      border-color: rgba(255,215,0,0.2);
     }
-    .btn-gold:hover { background: rgba(240,192,64,0.25); }
+    .btn-gold:hover { background: rgba(255,215,0,0.18); }
 
     .btn-red {
-      background: var(--red-dim);
-      color: var(--red);
-      border-color: rgba(229,57,53,0.2);
+      background: var(--elf-red-dim);
+      color: #ff6b6b;
+      border-color: rgba(196,30,42,0.2);
     }
-    .btn-red:hover { background: rgba(229,57,53,0.2); }
+    .btn-red:hover { background: rgba(196,30,42,0.2); }
 
     .btn-green {
-      background: var(--green-dim);
-      color: var(--green);
-      border-color: rgba(67,160,71,0.2);
+      background: var(--elf-green-dim);
+      color: #5edb7e;
+      border-color: rgba(26,140,58,0.2);
     }
-    .btn-green:hover { background: rgba(67,160,71,0.2); }
+    .btn-green:hover { background: rgba(26,140,58,0.2); }
 
     .btn-blue {
       background: var(--blue-dim);
-      color: var(--blue);
+      color: var(--blue-light);
       border-color: rgba(66,165,245,0.2);
     }
-    .btn-blue:hover { background: rgba(66,165,245,0.2); }
+    .btn-blue:hover { background: rgba(66,165,245,0.15); }
 
     /* Activity log */
     .log-list {
-      max-height: 200px;
+      max-height: 180px;
       overflow-y: auto;
       font-size: 13px;
     }
     .log-list::-webkit-scrollbar { width: 4px; }
     .log-list::-webkit-scrollbar-track { background: transparent; }
-    .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
+    .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
     .log-entry {
-      padding: 6px 0;
+      padding: 5px 0;
       border-bottom: 1px solid rgba(255,255,255,0.03);
       display: flex;
       gap: 8px;
@@ -321,23 +328,23 @@
     }
     .log-msg { color: var(--text); }
 
-    /* Buzzer status indicator */
+    /* Buzzer status */
     .buzzer-status {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
       font-size: 14px;
     }
     .buzzer-status.unlocked {
-      background: var(--green-dim);
-      color: var(--green);
+      background: var(--elf-green-dim);
+      color: #5edb7e;
     }
     .buzzer-status.locked {
-      background: var(--red-dim);
-      color: var(--red);
+      background: var(--elf-red-dim);
+      color: #ff6b6b;
     }
     .buzzer-status-dot {
       width: 10px;
@@ -345,10 +352,10 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .buzzer-status.unlocked .buzzer-status-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .buzzer-status.locked .buzzer-status-dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .buzzer-status.unlocked .buzzer-status-dot { background: #5edb7e; box-shadow: 0 0 8px #5edb7e; }
+    .buzzer-status.locked .buzzer-status-dot { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
 
-    /* Point value input */
+    /* Point input */
     .point-input-row {
       display: flex;
       align-items: center;
@@ -356,31 +363,33 @@
     }
     .point-input-row input {
       flex: 1;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--cream);
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--sky);
+      color: var(--gold);
       font-family: 'JetBrains Mono', monospace;
       font-size: 16px;
       text-align: center;
       outline: none;
     }
-    .point-input-row input:focus {
-      border-color: var(--gold);
-    }
+    .point-input-row input:focus { border-color: var(--gold); }
 
     /* Responsive */
     @media (max-width: 800px) {
-      .main {
-        grid-template-columns: 1fr;
-      }
-      .right-panel {
-        border-left: none;
-        border-top: 1px solid var(--border);
-      }
-      .header { padding: 16px 20px; }
-      .left-panel { padding: 16px 20px; }
+      .main { grid-template-columns: 1fr; }
+      .right-panel { border-left: none; border-top: 1px solid var(--border); }
+      .header { padding: 14px 16px; }
+      .left-panel { padding: 14px 16px; }
+      .scores-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .header h1 { font-size: 20px; }
+      .header-stats { font-size: 11px; gap: 10px; }
+      .scores-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+      .score-card { padding: 8px 6px; }
+      .score-card .score-value { font-size: 22px; }
+      .score-card .score-actions button { width: 28px; height: 24px; font-size: 14px; }
     }
   </style>
 </head>
@@ -395,7 +404,6 @@
 
   <div class="main">
     <div class="left-panel">
-      <!-- Buzz Queue -->
       <div class="card">
         <div class="card-header">
           <h2>Buzz Queue</h2>
@@ -406,12 +414,11 @@
         </div>
       </div>
 
-      <!-- Scores -->
       <div class="card">
         <div class="card-header">
           <h2>Scores</h2>
           <div class="point-input-row" style="gap:6px">
-            <label style="font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:1px">PTS:</label>
+            <label style="font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:1px;font-family:'Fredoka One',cursive">PTS:</label>
             <input type="number" id="pointValue" value="100" step="100" style="width:80px;padding:6px 8px;font-size:13px">
           </div>
         </div>
@@ -420,7 +427,6 @@
         </div>
       </div>
 
-      <!-- Activity Log -->
       <div class="card">
         <div class="card-header">
           <h2>Activity Log</h2>
@@ -437,27 +443,23 @@
     </div>
 
     <div class="right-panel">
-      <!-- Buzzer Status -->
       <div class="buzzer-status unlocked" id="buzzerStatus">
         <span class="buzzer-status-dot"></span>
         <span id="buzzerStatusText">Buzzers Unlocked</span>
       </div>
 
-      <!-- Buzzer Controls -->
       <div class="control-group">
         <label>Buzzer Controls</label>
         <button class="btn btn-gold" onclick="resetBuzzers()">Reset Buzzers</button>
         <button class="btn btn-red" id="lockBtn" onclick="toggleLock()">Lock Buzzers</button>
       </div>
 
-      <!-- Game Controls -->
       <div class="control-group">
         <label>Game</label>
         <button class="btn btn-blue" onclick="window.open('/', '_blank')">Open Board</button>
         <button class="btn btn-blue" onclick="window.open('/buzzer', '_blank')">Open Buzzer</button>
       </div>
 
-      <!-- Danger Zone -->
       <div class="control-group" style="margin-top:auto">
         <label>Danger Zone</label>
         <button class="btn btn-red" onclick="resetGame()">Reset Entire Game</button>
@@ -474,7 +476,6 @@
     var buzzQueue = [];
     var firstBuzzTime = null;
 
-    // Authenticate as host using secret from URL hash (e.g. /host#mysecret)
     socket.on('connect', function() {
       var secret = window.location.hash.slice(1);
       if (secret) {
@@ -488,7 +489,6 @@
       console.log('Host authenticated successfully');
     });
 
-    // Load team data
     fetch('/api/teams')
       .then(function(res) { return res.json(); })
       .then(function(data) {
@@ -537,16 +537,11 @@
       socket.emit('update-score', { teamIndex: teamIdx, points: pts * direction });
     }
 
-    function resetBuzzers() {
-      socket.emit('reset-buzzers');
-    }
+    function resetBuzzers() { socket.emit('reset-buzzers'); }
 
     function toggleLock() {
-      if (buzzLocked) {
-        socket.emit('unlock-buzzers');
-      } else {
-        socket.emit('lock-buzzers');
-      }
+      if (buzzLocked) { socket.emit('unlock-buzzers'); }
+      else { socket.emit('lock-buzzers'); }
     }
 
     function resetGame() {
@@ -559,7 +554,6 @@
       var status = document.getElementById('buzzerStatus');
       var text = document.getElementById('buzzerStatusText');
       var btn = document.getElementById('lockBtn');
-
       if (buzzLocked) {
         status.className = 'buzzer-status locked';
         text.textContent = 'Buzzers Locked';
@@ -577,7 +571,6 @@
       var body = document.getElementById('buzzQueueBody');
       var count = document.getElementById('buzzQueueCount');
       var buzzCountEl = document.getElementById('buzzCount');
-
       if (buzzQueue.length === 0) {
         body.innerHTML = '<div class="buzz-queue-empty">No buzzes yet. Waiting for players...</div>';
         count.textContent = '0 buzzes';
@@ -585,10 +578,8 @@
         firstBuzzTime = null;
         return;
       }
-
       buzzCountEl.textContent = buzzQueue.length;
       count.textContent = buzzQueue.length + (buzzQueue.length === 1 ? ' buzz' : ' buzzes');
-
       var html = '';
       buzzQueue.forEach(function(entry, idx) {
         var timeDiff = '';
@@ -598,7 +589,6 @@
         } else {
           timeDiff = '+' + ((entry.timestamp - firstBuzzTime) / 1000).toFixed(2) + 's';
         }
-
         html += '<div class="buzz-entry">' +
           '<span class="buzz-position ' + (idx === 0 ? 'first' : 'other') + '">' + (idx + 1) + '</span>' +
           '<span class="buzz-team">' + escapeHtml(entry.teamName) + '</span>' +
@@ -606,8 +596,6 @@
         '</div>';
       });
       body.innerHTML = html;
-
-      // Highlight first buzzer's score card
       teams.forEach(function(team, idx) {
         var card = document.getElementById('scoreCard' + idx);
         if (card) card.classList.remove('highlighted');
@@ -622,31 +610,21 @@
       var list = document.getElementById('logList');
       var now = new Date();
       var time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
-
       var entry = document.createElement('div');
       entry.className = 'log-entry';
       entry.innerHTML = '<span class="log-time">' + time + '</span><span class="log-msg">' + escapeHtml(msg) + '</span>';
-
-      // Remove "waiting" placeholder
       if (list.children.length === 1 && list.children[0].querySelector('.log-msg').style.color) {
         list.innerHTML = '';
       }
-
       list.insertBefore(entry, list.firstChild);
-
-      // Cap at 50 entries
-      while (list.children.length > 50) {
-        list.removeChild(list.lastChild);
-      }
+      while (list.children.length > 50) { list.removeChild(list.lastChild); }
     }
 
-    // Socket events
     socket.on('buzz-event', function(data) {
       buzzQueue = data.queue;
       renderBuzzQueue();
       addLog(data.teamName + ' buzzed (#' + data.position + ')');
     });
-
     socket.on('buzzers-reset', function() {
       buzzQueue = [];
       renderBuzzQueue();
@@ -654,24 +632,20 @@
       updateLockUI();
       addLog('Buzzers reset');
     });
-
     socket.on('buzzers-locked', function() {
       buzzLocked = true;
       updateLockUI();
       addLog('Buzzers locked');
     });
-
     socket.on('buzzers-unlocked', function() {
       buzzLocked = false;
       updateLockUI();
       addLog('Buzzers unlocked');
     });
-
     socket.on('score-updated', function(data) {
       scores = data.allScores;
       updateScoreDisplay();
     });
-
     socket.on('game-reset', function(data) {
       scores = data.scores;
       buzzQueue = [];
@@ -681,12 +655,10 @@
       updateLockUI();
       addLog('Game reset');
     });
-
     socket.on('player-joined', function(data) {
       document.getElementById('playerCount').textContent = data.totalPlayers;
       addLog(data.teamName + ' joined');
     });
-
     socket.on('player-left', function(data) {
       document.getElementById('playerCount').textContent = data.totalPlayers;
       addLog(data.teamName + ' disconnected');
