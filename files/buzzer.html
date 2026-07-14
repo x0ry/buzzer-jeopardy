@@ -1,248 +1,793 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="shortcut icon" href="ico/favicon.ico">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Buzzer - Jeopardy</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@500;700&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --elf-green: #1a8c3a;
+      --elf-green-light: #2bb651;
+      --elf-red: #d42b2b;
+      --elf-red-glow: #ff3344;
+      --gold: #ffd700;
+      --gold-warm: #f5b800;
+      --snow: #f0f4ff;
+      --cream: #fef8e8;
+      --candy-pink: #ff6b9d;
+      --candy-stripe-1: #e8222e;
+      --candy-stripe-2: #ffffff;
+      --sky: #0b1a3b;
+      --sky-mid: #132854;
+      --gingerbread: #a0522d;
+      --frosting: #fefefe;
+    }
 
-    <title>Christmas Jeopardy - Buzzer</title>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-    <!-- Bootstrap core CSS -->
-    <link href="css/bootstrap.css" rel="stylesheet">
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-mid) 40%, #1a3a6a 100%);
+      color: var(--snow);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <!-- Custom styles for this template -->
-    <link href="css/style.css" rel="stylesheet">
-    <link href="css/font-awesome.min.css" rel="stylesheet">
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-    <!-- Just for debugging purposes. Don't actually copy this line! -->
-    <!--[if lt IE 9]><script src="../../files/js/ie8-responsive-file-warning.js"></script><![endif]-->
+    /* Snowfall */
+    .snowfall {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: white;
+      font-size: 1em;
+      opacity: 0;
+      animation: snowfall linear infinite;
+      text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    }
+    @keyframes snowfall {
+      0% { opacity: 0; transform: translateX(0) rotate(0deg); }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.6; }
+      100% { opacity: 0; transform: translateX(60px) rotate(360deg); top: 105vh; }
+    }
 
-    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!--[if lt IE 9]>
-      <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-      <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
-		<link href='http://fonts.googleapis.com/css?family=Pacifico' rel='stylesheet' type='text/css'>
-	
-    <link href='https://fonts.googleapis.com/css?family=Lato:400,400italic|Arvo:700,400,400italic' rel='stylesheet' type='text/css'>
-    <link href="style.css" media="all" rel="stylesheet" type="text/css">
-    <link href="prism.css" media="all" rel="stylesheet" type="text/css">
-    <link href="lity.css" rel="stylesheet"/>
-    <script src="https://cdn.socket.io/socket.io-1.2.0.js"></script>
-    <script src="http://code.jquery.com/jquery-1.11.1.js"></script>
-	<script>
-	var data = {"teams": [
-		{
-			"id": 1,
-			"name": "Elves",
-			"url":"http://www.youtube.com/embed/rBSlev7NMgU?start=0&end=27",
-			"bg": "https://www.thirtyone-west.com/wp-content/uploads/2016/11/elf.jpg"
-		},
-		{
-			"id": 2,
-			"name": "Frosties",
-			"url":"http://www.youtube.com/embed/_Qw-h_yZ1ZQ?start=1&end=6",
-			"bg": "http://wallpapercave.com/wp/B9pvEG1.jpg"
-		},
-		{
-			"id": 3,
-			"name": "Grinches",
-			"url":"http://www.youtube.com/embed/ppWrbYC3WwQ?start=1&end=13",
-			"bg": "http://schmoesknow.com/wp-content/uploads/2014/12/how-the-grinch-stole-christmas-7.jpg"
-		},
-		{
-			"id": 4,
-			"name": "Polar Express",
-			"url":"http://www.youtube.com/embed/3bgyZ2GmJI0?start=105&end=114",
-			"bg": "http://img.youtube.com/vi/3bgyZ2GmJI0/maxresdefault.jpg"
-		},
-		{
-			"id": 5,
-			"name": "Griswolds",
-			"url":"https://www.youtube.com/embed/gd_qt_ijuSs?start=23&&end=28",
-			"bg": "https://i.ytimg.com/vi/-kTlFQHDIIo/maxresdefault.jpg"
-		},
-		{
-			"id": 6,
-			"name": "McCallisters",
-			"url":"//www.youtube.com/embed/S7OWoc-j8qQ?start=45&end=56",
-			"bg": "http://filmconcertslive.com/wp-content/uploads/2015/02/Home-Alone-home-alone-31423371-1876-1027.jpg"
-		},
-		{
-			"id": 7,
-			"name": "Christmas Muppets",
-			"url":"http://www.youtube.com/embed/DiTmqOy5n1k?start=5&end=27",
-			"bg": "https://i.ytimg.com/vi/dhpu2tq9GG4/maxresdefault.jpg"
-		},
-		{
-			"id": 8,
-			"name": "Wonderful Lives",
-			"url":"http://www.youtube.com/embed/FcMgt3JQDxw?start=1&end=13",
-			"bg": "https://i.ytimg.com/vi/j1ZYozXa154/maxresdefault.jpg"
-		},
-		{
-			"id": 9,
-			"name": "Waltons",
-			"url":"http://www.youtube.com/embed/umEEnFtmV0I?start=1789&end=1810",
-			"bg": "http://judynorton.com/wp-content/flagallery/tv-amp-film/waltons-the-homecoming-2.jpg"
-		},
-		{
-			"id": 10,
-			"name": "Rudolphs",
-			"url":"http://www.youtube.com/embed/PgHCZWoMwm4?start=75&end=85",
-			"bg": "https://s.yimg.com/uu/api/res/1.2/73dwH9DqZ.SfczLIUePajw--/aD0xMzQxO3c9MjAwMDtzbT0xO2FwcGlkPXl0YWNoeW9u/http://l.yimg.com/os/publish-images/tv/2014-12-05/6c2810b0-7cd9-11e4-82bf-97f165ff0daa_cbs-rudolph-red-nosed-reindeer-rankin-bass-178.jpg"
-		},
-		{
-			"id": 11,
-			"name": "Mogwais",
-			"url":"http://www.youtube.com/embed/Zo4LNBw-ajE?start=53&end=71",
-			"bg": "http://cdn1us.denofgeek.com/sites/denofgeekus/files/lead.png"
-		},
-		{
-			"id": 12,
-			"name": "Worrells",
-			"url":"http://www.youtube.com/embed/Ycfuj5y7qds?start=1&end=17",
-			"bg": "https://image.tmdb.org/t/p/original/lpgnAUrRXlIMyFidvNIuG3ZEjOq.jpg"
-		}
-	]};
-      var socket = io();
-	  var teamint = 5;
-	  var locked = 0;
-      socket.on('setteam', function(msg){
-	  if ((locked == 0)){
-	  teamint = msg;
-	  setUI(teamint);
-	  locked = 1;
-	  }
-	  });
-	function sendMsg(i){
-	
-	socket.emit('chat message', 'Team '+data.teams[i].name);
-	//socket.emit('chat message', outputtxt);
-	
-	}
-	
-	  function setUI(i){
-	  //$('#stage').html('<iframe title="YouTube video player" src="'+data.teams[i].url+'" class="youtube-player" type="text/html" width="640" height="390" frameborder="0" id="ifrm"></iframe>');
-	  $('#mainclickerlabel').html(data.teams[i].name);
-	  document.title = data.teams[i].name;
-	  $('#ytlink').attr('href',data.teams[i].url);
-	  $('body').css('background', 'url('+data.teams[i].bg+') no-repeat center center fixed');
-	  $('body').css('-webkit-background-size', 'cover');
-	  $('body').css('-moz-background-size', 'cover');
-	  $('body').css('-o-background-size', 'cover');
-	  $('body').css('background-size', 'cover');
-	  //socket.emit('chat message', 'Team '+data.teams[i].name+' has joined!');
-	  }
-	  $(document).ready(function (e){
-	  //setUI(teamint);
-	  });
-	  <!-- $(document).keyup(function(e) { -->
-	  <!-- var c = String.fromCharCode(e.which); -->
-	  <!-- if((("0123456789").indexOf(c) !== -1)){ -->
-	  <!-- teamint = parseInt(c); -->
-	  <!-- setUI(teamint); -->
-	  <!-- }; -->
-	<!-- }); -->
-	  
-	  <!-- $(document).dblclick(function(e) { -->
-	 <!-- if ((teamint == data.teams.length-1)){ -->
-	  <!-- teamint =0; -->
-	  <!-- setUI(teamint); -->
-	  <!-- } -->
-	  <!-- else { -->
-	  <!-- teamint ++; -->
-	  <!-- setUI(teamint);} -->
-		<!-- }); -->
-	  function agf()
-	  {$('.lity-wrap:first').click();}
-	</script>
-	<style>
-	body {
-		text-align: center;
-		background: url('./christmas-background-003.jpg');
-	}
+    /* Stars twinkling in the sky */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
 
-	.button {
-		display: inline-block;
-		margin: 10px;
-		-webkit-border-radius: 8px;
-		-moz-border-radius: 8px;
-		border-radius: 8px;
-		-webkit-box-shadow:    0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		-moz-box-shadow: 0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		box-shadow: 0 8px 0 #c5373a, 0 15px 20px rgba(0, 0, 0, .35);
-		-webkit-transition: -webkit-box-shadow .1s ease-in-out;
-		-moz-transition: -moz-box-shadow .1s ease-in-out;
-		-o-transition: -o-box-shadow .1s ease-in-out;
-		transition: box-shadow .1s ease-in-out;
-		font-size: 50px;
-		color: #fff;
-	}
+    /* Christmas lights string at top */
+    .lights-string {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .lights-wire {
+      position: absolute;
+      top: 8px;
+      left: -5%;
+      right: -5%;
+      height: 2px;
+      background: #333;
+      border-radius: 50%;
+    }
+    .light-bulb {
+      position: relative;
+      top: 6px;
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin: 0 12px;
+      box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+      animation: glow 1.5s ease-in-out infinite alternate;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 5px;
+      background: #555;
+      border-radius: 2px 2px 0 0;
+    }
+    .light-bulb:nth-child(4n+1) { color: #ff3333; background: #ff3333; animation-delay: 0s; }
+    .light-bulb:nth-child(4n+2) { color: #33cc33; background: #33cc33; animation-delay: 0.3s; }
+    .light-bulb:nth-child(4n+3) { color: #ffcc00; background: #ffcc00; animation-delay: 0.6s; }
+    .light-bulb:nth-child(4n) { color: #3399ff; background: #3399ff; animation-delay: 0.9s; }
+    @keyframes glow {
+      0% { opacity: 0.6; filter: brightness(0.7); }
+      100% { opacity: 1; filter: brightness(1.3); }
+    }
 
-	.button span {
-		display: inline-block;
-		padding: 20px 30px;
-		background-color: #ed0000;
-		-webkit-border-radius: 8px;
-		-moz-border-radius: 8px;
-		border-radius: 8px;
-		-webkit-box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		-moz-box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		box-shadow: inset 0 -1px 1px rgba(255, 255, 255, .15);
-		font-family: 'Pacifico', Arial, sans-serif;
-		line-height: 1;
-		text-shadow: 0 -1px 1px rgba(255, 49, 95, .7);
-		-webkit-transition: background-color .2s ease-in-out, -webkit-transform .1s ease-in-out;
-		-moz-transition: background-color .2s ease-in-out, -moz-transform .1s ease-in-out;
-		-o-transition: background-color .2s ease-in-out, -o-transform .1s ease-in-out;
-		transition: background-color .2s ease-in-out, transform .1s ease-in-out;
-	}
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+      max-width: 480px;
+      padding: 50px 24px 24px;
+      gap: 16px;
+    }
 
-	.button:hover span {
-		background-color: #ec6a6a;
-		text-shadow: 0 -1px 1px rgba(255, 49, 95, .9), 0 0 5px rgba(255, 255, 255, .8);
-	}
+    /* Loading state */
+    #loading {
+      text-align: center;
+      animation: bounce-gentle 2s ease-in-out infinite;
+    }
+    #loading h2 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 36px;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(255,215,0,0.4), 0 0 30px rgba(255,215,0,0.2);
+    }
+    #loading p {
+      color: rgba(240,244,255,0.6);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    /* Elf loading spinner */
+    #loading::after {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      margin: 16px auto 0;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: var(--elf-green-light);
+      border-right-color: var(--elf-red);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
 
-	.button:active, .button:focus {
-		-webkit-box-shadow:    0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-		-moz-box-shadow: 0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-		box-shadow:    0 8px 0 #c53737, 0 12px 10px rgba(0, 0, 0, .3);
-	}
+    /* Team badge */
+    .team-badge {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .team-badge .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: rgba(240,244,255,0.5);
+      font-weight: 700;
+    }
+    .team-badge .team-name {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(255,215,0,0.5), 0 0 40px rgba(255,215,0,0.15);
+      text-align: center;
+      line-height: 1.1;
+    }
 
-	.button:active span {
-		-webkit-transform: translate(0, 4px);
-		-moz-transform: translate(0, 4px);
-		-o-transform: translate(0, 4px);
-		transform: translate(0, 4px);
-	}
-	</style>	
-  </head>
+    /* Buzz button */
+    .buzz-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
 
-  <body>
+    .buzz-btn-outer {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
 
-	<div id="headerwrap">
-	    <div class="container">
-			<div class="row">
-				<div class="col-lg-6 col-lg-offset-3">
-					<a href="#" class="button" id="mainclicker" onclick="sendMsg(teamint);">
-						<span id="mainclickerlabel">Loading...</span>
-					</a>
-				</div>
-			</div><! --/row -->
-	    </div> <!-- /container -->
-	</div><! --/headerwrap -->
-	
-	
+    /* Ornament cap on top of button */
+    .ornament-cap {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 20px;
+      background: var(--gold-warm);
+      border-radius: 4px 4px 0 0;
+      z-index: 3;
+      box-shadow: 0 0 8px rgba(245,184,0,0.4);
+    }
+    .ornament-cap::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--gold-warm);
+      border-radius: 50%;
+      background: transparent;
+    }
 
+    .buzz-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      background: radial-gradient(circle at 38% 32%, #ff4444, #cc1111 50%, #990000);
+      box-shadow:
+        0 10px 0 #6b0000,
+        0 14px 40px rgba(212,43,43,0.5),
+        0 0 60px rgba(255,51,68,0.2),
+        inset 0 -6px 16px rgba(0,0,0,0.3),
+        inset 0 6px 16px rgba(255,255,255,0.15);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+    }
 
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-  </body>
+    /* Glossy shine */
+    .buzz-btn::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 18%;
+      width: 35%;
+      height: 25%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.45), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Snow sprinkle on the button */
+    .buzz-btn::after {
+      content: '';
+      position: absolute;
+      top: 5%;
+      left: 30%;
+      width: 40%;
+      height: 8%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.2), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .buzz-btn .btn-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 44px;
+      color: #fff;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.15);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .buzz-btn:active:not(.disabled) {
+      transform: translateY(8px);
+      box-shadow:
+        0 2px 0 #6b0000,
+        0 4px 20px rgba(212,43,43,0.3),
+        inset 0 -2px 8px rgba(0,0,0,0.3),
+        inset 0 6px 16px rgba(255,255,255,0.15);
+    }
+
+    .buzz-btn.disabled {
+      background: radial-gradient(circle at 38% 32%, #667788, #445566 50%, #334455);
+      box-shadow:
+        0 10px 0 #223344,
+        0 14px 20px rgba(0,0,0,0.3),
+        inset 0 -6px 16px rgba(0,0,0,0.3);
+      cursor: not-allowed;
+    }
+    .buzz-btn.disabled .btn-text { opacity: 0.5; }
+
+    /* Buzz ring animation - green & red concentric */
+    .buzz-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      pointer-events: none;
+    }
+
+    @keyframes ring-burst {
+      0% { transform: scale(1); border-color: var(--gold); opacity: 1; }
+      50% { border-color: var(--elf-green-light); }
+      100% { transform: scale(1.8); border-color: var(--elf-red); opacity: 0; }
+    }
+    .buzz-ring.active { animation: ring-burst 0.7s ease-out forwards; }
+
+    /* Confetti burst on first place */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+    }
+    @keyframes confetti-fall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
+    }
+
+    /* Status bar - candy cane themed */
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 40px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,255,255,0.1);
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+      transition: all 0.3s ease;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--elf-green-light);
+      box-shadow: 0 0 10px var(--elf-green-light);
+      flex-shrink: 0;
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+    .status-dot.locked {
+      background: var(--elf-red);
+      box-shadow: 0 0 10px var(--elf-red-glow);
+      animation: none;
+    }
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 6px var(--elf-green-light); }
+      50% { box-shadow: 0 0 16px var(--elf-green-light), 0 0 24px rgba(43,182,81,0.3); }
+    }
+
+    .status-text {
+      color: var(--snow);
+      opacity: 0.9;
+    }
+
+    /* Position indicator */
+    .position-badge {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .position-number {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .position-number.first {
+      color: var(--gold);
+      text-shadow: 0 0 40px rgba(255,215,0,0.6), 0 4px 12px rgba(0,0,0,0.3);
+      animation: winner-glow 1s ease-in-out infinite alternate;
+    }
+    .position-number.other { color: rgba(240,244,255,0.5); }
+
+    @keyframes winner-glow {
+      0% { text-shadow: 0 0 30px rgba(255,215,0,0.4), 0 4px 12px rgba(0,0,0,0.3); }
+      100% { text-shadow: 0 0 60px rgba(255,215,0,0.8), 0 0 80px rgba(255,215,0,0.3), 0 4px 12px rgba(0,0,0,0.3); }
+    }
+
+    .position-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+    .position-label.first-label {
+      color: var(--gold);
+    }
+    .position-label.other-label {
+      color: rgba(240,244,255,0.4);
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Reconnect notice */
+    .reconnect-bar {
+      display: none;
+      position: fixed;
+      top: 40px;
+      left: 0;
+      right: 0;
+      padding: 10px;
+      background: linear-gradient(90deg, var(--elf-red), #aa1111);
+      color: white;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      letter-spacing: 1px;
+    }
+
+    /* Ground / snow at bottom */
+    .ground {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: white;
+      border-radius: 60% 60% 0 0 / 100% 100% 0 0;
+      z-index: 0;
+      box-shadow: 0 -10px 30px rgba(255,255,255,0.15);
+    }
+    .ground::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 20%;
+      height: 55px;
+      background: white;
+      border-radius: 60% 60% 0 0;
+    }
+    .ground::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 15%;
+      width: 25%;
+      height: 50px;
+      background: white;
+      border-radius: 50% 50% 0 0;
+    }
+
+    /* Responsive */
+    @media (max-height: 600px) {
+      .container { gap: 10px; padding-top: 44px; }
+      .buzz-btn-outer { width: 180px; height: 180px; }
+      .buzz-btn .btn-text { font-size: 32px; }
+      .team-badge .team-name { font-size: 28px; }
+      .position-number { font-size: 56px; }
+    }
+    @media (max-width: 360px) {
+      .buzz-btn-outer { width: 200px; height: 200px; }
+      .buzz-btn .btn-text { font-size: 36px; }
+      .team-badge .team-name { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="reconnect-bar" id="reconnectBar">Connection lost. Reconnecting...</div>
+
+  <!-- Christmas lights string -->
+  <div class="lights-string">
+    <div class="lights-wire"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+  </div>
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Snowfall -->
+  <div class="snowfall" id="snowfall"></div>
+
+  <!-- Confetti container for first-place bursts -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- Snow ground -->
+  <div class="ground"></div>
+
+  <div class="container">
+    <div id="loading">
+      <h2>Merry Buzzing!</h2>
+      <p>Finding your team...</p>
+    </div>
+
+    <div class="team-badge" id="teamBadge">
+      <span class="label">Your Team</span>
+      <span class="team-name" id="teamName"></span>
+    </div>
+
+    <div class="buzz-wrapper" id="buzzWrapper">
+      <div class="buzz-btn-outer">
+        <div class="ornament-cap"></div>
+        <button class="buzz-btn" id="buzzBtn" onclick="handleBuzz()">
+          <div class="buzz-ring" id="buzzRing"></div>
+          <span class="btn-text">BUZZ</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="position-badge" id="positionBadge">
+      <span class="position-number" id="positionNumber"></span>
+      <span class="position-label" id="positionLabel"></span>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText">Ready to buzz</span>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Generate stars
+    (function() {
+      var starsEl = document.getElementById('stars');
+      for (var i = 0; i < 50; i++) {
+        var star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 60 + '%';
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        star.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        var size = 1 + Math.random() * 3;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        starsEl.appendChild(star);
+      }
+    })();
+
+    // Generate snowflakes
+    (function() {
+      var snowEl = document.getElementById('snowfall');
+      var flakes = ['*', '+'];
+      for (var i = 0; i < 40; i++) {
+        var flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.fontSize = (0.5 + Math.random() * 1.2) + 'em';
+        flake.style.animationDuration = (5 + Math.random() * 10) + 's';
+        flake.style.animationDelay = (Math.random() * 10) + 's';
+        snowEl.appendChild(flake);
+      }
+    })();
+
+    // Confetti burst
+    function burstConfetti() {
+      var container = document.getElementById('confettiContainer');
+      var colors = ['#ff3333', '#33cc33', '#ffcc00', '#3399ff', '#ff6b9d', '#ffd700', '#ffffff'];
+      for (var i = 0; i < 60; i++) {
+        var piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = (30 + Math.random() * 40) + '%';
+        piece.style.top = (20 + Math.random() * 20) + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (6 + Math.random() * 8) + 'px';
+        piece.style.height = (6 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animation = 'confetti-fall ' + (1.5 + Math.random() * 2) + 's ease-out forwards';
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(piece);
+        (function(el) {
+          setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
+        })(piece);
+      }
+    }
+
+    var socket = io();
+    var myTeam = null;
+    var hasBuzzed = false;
+    var isLocked = false;
+
+    // Jingle bell buzz sound
+    var audioCtx = null;
+    function playBuzzSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // Bell-like tone
+        var osc1 = audioCtx.createOscillator();
+        var osc2 = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        osc1.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+        osc2.frequency.setValueAtTime(1800, audioCtx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc1.start(audioCtx.currentTime);
+        osc2.start(audioCtx.currentTime);
+        osc1.stop(audioCtx.currentTime + 0.3);
+        osc2.stop(audioCtx.currentTime + 0.3);
+      } catch(e) {}
+    }
+
+    socket.on('connect', function() {
+      document.getElementById('reconnectBar').style.display = 'none';
+      if (!myTeam) {
+        socket.emit('request-team');
+      }
+    });
+
+    socket.on('disconnect', function() {
+      document.getElementById('reconnectBar').style.display = 'block';
+    });
+
+    socket.on('team-assigned', function(data) {
+      myTeam = data;
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('teamBadge').style.display = 'flex';
+      document.getElementById('buzzWrapper').style.display = 'flex';
+      document.getElementById('statusBar').style.display = 'flex';
+      document.getElementById('teamName').textContent = data.team.name;
+      document.title = data.team.name + ' - Buzzer';
+    });
+
+    function handleBuzz() {
+      if (hasBuzzed || isLocked || !myTeam) return;
+      playBuzzSound();
+      socket.emit('buzz');
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.add('disabled');
+      btn.querySelector('.btn-text').textContent = '...';
+    }
+
+    socket.on('buzz-confirmed', function(data) {
+      hasBuzzed = true;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.add('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZED';
+      showPosition(data.position);
+
+      var ring = document.getElementById('buzzRing');
+      ring.classList.remove('active');
+      void ring.offsetWidth;
+      ring.classList.add('active');
+
+      if (data.position === 1) burstConfetti();
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    });
+
+    socket.on('buzz-rejected', function(data) {
+      var btn = document.getElementById('buzzBtn');
+      if (!hasBuzzed) {
+        btn.classList.remove('disabled');
+        btn.querySelector('.btn-text').textContent = 'BUZZ';
+      }
+      updateStatus(data.reason, true);
+    });
+
+    socket.on('buzz-event', function(data) {
+      if (!hasBuzzed) {
+        updateStatus(data.teamName + ' buzzed! (#' + data.position + ')', false);
+      }
+    });
+
+    socket.on('buzzers-reset', function() {
+      hasBuzzed = false;
+      isLocked = false;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.remove('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZ';
+      document.getElementById('positionBadge').style.display = 'none';
+      updateStatus('Ready to buzz', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    socket.on('buzzers-locked', function() {
+      isLocked = true;
+      if (!hasBuzzed) {
+        var btn = document.getElementById('buzzBtn');
+        btn.classList.add('disabled');
+        btn.querySelector('.btn-text').textContent = 'LOCKED';
+      }
+      updateStatus('Buzzers locked', true);
+      document.getElementById('statusDot').classList.add('locked');
+    });
+
+    socket.on('buzzers-unlocked', function() {
+      isLocked = false;
+      if (!hasBuzzed) {
+        var btn = document.getElementById('buzzBtn');
+        btn.classList.remove('disabled');
+        btn.querySelector('.btn-text').textContent = 'BUZZ';
+      }
+      updateStatus('Ready to buzz', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    socket.on('game-reset', function() {
+      hasBuzzed = false;
+      isLocked = false;
+      var btn = document.getElementById('buzzBtn');
+      btn.classList.remove('disabled');
+      btn.querySelector('.btn-text').textContent = 'BUZZ';
+      document.getElementById('positionBadge').style.display = 'none';
+      updateStatus('New round! Ready to buzz', false);
+      document.getElementById('statusDot').classList.remove('locked');
+    });
+
+    function showPosition(pos) {
+      var badge = document.getElementById('positionBadge');
+      var num = document.getElementById('positionNumber');
+      var label = document.getElementById('positionLabel');
+      badge.style.display = 'flex';
+      num.textContent = '#' + pos;
+      num.className = 'position-number ' + (pos === 1 ? 'first' : 'other');
+      if (pos === 1) {
+        label.textContent = 'First!';
+        label.className = 'position-label first-label';
+      } else {
+        var suffix = pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th';
+        label.textContent = pos + suffix + ' to buzz';
+        label.className = 'position-label other-label';
+      }
+    }
+
+    function updateStatus(text, isWarning) {
+      var el = document.getElementById('statusText');
+      el.textContent = text;
+      el.style.color = isWarning ? '#ff6b6b' : 'var(--snow)';
+    }
+  </script>
+</body>
 </html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host Controls - Jeopardy</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@500;700&family=Fredoka+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --elf-green: #1a8c3a;
+      --elf-green-dim: rgba(26,140,58,0.12);
+      --elf-red: #c41e2a;
+      --elf-red-dim: rgba(196,30,42,0.12);
+      --gold: #ffd700;
+      --gold-dim: rgba(255,215,0,0.1);
+      --gold-warm: #f5b800;
+      --snow: #f0f4ff;
+      --cream: #fef8e8;
+      --sky: #0b1a3b;
+      --sky-surface: #0f2249;
+      --sky-surface-2: #142d5a;
+      --blue-light: #42a5f5;
+      --blue-dim: rgba(66,165,245,0.1);
+      --border: rgba(255,255,255,0.07);
+      --muted: rgba(240,244,255,0.4);
+      --text: rgba(240,244,255,0.85);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, #091633 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Header with garland */
+    .header {
+      padding: 16px 28px;
+      border-bottom: 3px solid var(--elf-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--sky-surface);
+      position: relative;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, var(--elf-red), var(--elf-red) 20px, var(--elf-green) 20px, var(--elf-green) 40px);
+    }
+    .header h1 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 24px;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(255,215,0,0.3);
+    }
+    .header-stats {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .header-stats .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-stats .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--snow);
+    }
+
+    /* Main layout */
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 0;
+      min-height: calc(100vh - 70px);
+    }
+
+    .left-panel {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .right-panel {
+      border-left: 1px solid var(--border);
+      background: var(--sky-surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--sky-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+    .card-body { padding: 14px 18px; }
+
+    /* Buzz queue */
+    .buzz-queue-empty {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .buzz-entry {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .buzz-entry:last-child { border-bottom: none; }
+    .buzz-position {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .buzz-position.first {
+      background: var(--gold-dim);
+      color: var(--gold);
+      box-shadow: 0 0 16px rgba(255,215,0,0.2);
+    }
+    .buzz-position.other {
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+    .buzz-team {
+      font-family: 'Fredoka One', cursive;
+      font-size: 16px;
+      color: var(--snow);
+    }
+    .buzz-time {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Scores grid */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .score-card {
+      background: rgba(255,255,255,0.03);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .score-card.highlighted {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      box-shadow: 0 0 16px rgba(255,215,0,0.15);
+    }
+    .score-card .score-team-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-card .score-value {
+      font-family: 'Fredoka One', cursive;
+      font-size: 28px;
+      color: var(--gold);
+    }
+    .score-card .score-actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .score-card .score-actions button {
+      width: 32px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .score-card .score-actions button:hover {
+      background: rgba(255,255,255,0.06);
+    }
+    .score-card .score-actions .btn-add:hover {
+      background: var(--elf-green-dim);
+      color: var(--elf-green);
+      border-color: var(--elf-green);
+    }
+    .score-card .score-actions .btn-sub:hover {
+      background: var(--elf-red-dim);
+      color: var(--elf-red);
+      border-color: var(--elf-red);
+    }
+
+    /* Buttons */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-group label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--sky-surface-2);
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+    .btn:hover { background: rgba(255,255,255,0.06); }
+
+    .btn-gold {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border-color: rgba(255,215,0,0.2);
+    }
+    .btn-gold:hover { background: rgba(255,215,0,0.18); }
+
+    .btn-red {
+      background: var(--elf-red-dim);
+      color: #ff6b6b;
+      border-color: rgba(196,30,42,0.2);
+    }
+    .btn-red:hover { background: rgba(196,30,42,0.2); }
+
+    .btn-green {
+      background: var(--elf-green-dim);
+      color: #5edb7e;
+      border-color: rgba(26,140,58,0.2);
+    }
+    .btn-green:hover { background: rgba(26,140,58,0.2); }
+
+    .btn-blue {
+      background: var(--blue-dim);
+      color: var(--blue-light);
+      border-color: rgba(66,165,245,0.2);
+    }
+    .btn-blue:hover { background: rgba(66,165,245,0.15); }
+
+    /* Activity log */
+    .log-list {
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .log-list::-webkit-scrollbar { width: 4px; }
+    .log-list::-webkit-scrollbar-track { background: transparent; }
+    .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    .log-entry {
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .log-msg { color: var(--text); }
+
+    /* Buzzer status */
+    .buzzer-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .buzzer-status.unlocked {
+      background: var(--elf-green-dim);
+      color: #5edb7e;
+    }
+    .buzzer-status.locked {
+      background: var(--elf-red-dim);
+      color: #ff6b6b;
+    }
+    .buzzer-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .buzzer-status.unlocked .buzzer-status-dot { background: #5edb7e; box-shadow: 0 0 8px #5edb7e; }
+    .buzzer-status.locked .buzzer-status-dot { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+
+    /* Point input */
+    .point-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .point-input-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--sky);
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+    .point-input-row input:focus { border-color: var(--gold); }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      .main { grid-template-columns: 1fr; }
+      .right-panel { border-left: none; border-top: 1px solid var(--border); }
+      .header { padding: 14px 16px; }
+      .left-panel { padding: 14px 16px; }
+      .scores-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .header h1 { font-size: 20px; }
+      .header-stats { font-size: 11px; gap: 10px; }
+      .scores-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+      .score-card { padding: 8px 6px; }
+      .score-card .score-value { font-size: 22px; }
+      .score-card .score-actions button { width: 28px; height: 24px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Host Controls</h1>
+    <div class="header-stats">
+      <div class="stat">Players: <span class="stat-value" id="playerCount">0</span></div>
+      <div class="stat">Buzzes: <span class="stat-value" id="buzzCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="left-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Buzz Queue</h2>
+          <span id="buzzQueueCount" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">0 buzzes</span>
+        </div>
+        <div class="card-body" id="buzzQueueBody">
+          <div class="buzz-queue-empty">No buzzes yet. Waiting for players...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Scores</h2>
+          <div class="point-input-row" style="gap:6px">
+            <label style="font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:1px;font-family:'Fredoka One',cursive">PTS:</label>
+            <input type="number" id="pointValue" value="100" step="100" style="width:80px;padding:6px 8px;font-size:13px">
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="scores-grid" id="scoresGrid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Activity Log</h2>
+        </div>
+        <div class="card-body">
+          <div class="log-list" id="logList">
+            <div class="log-entry">
+              <span class="log-time">--:--</span>
+              <span class="log-msg" style="color:var(--muted)">Waiting for activity...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="buzzer-status unlocked" id="buzzerStatus">
+        <span class="buzzer-status-dot"></span>
+        <span id="buzzerStatusText">Buzzers Unlocked</span>
+      </div>
+
+      <div class="control-group">
+        <label>Buzzer Controls</label>
+        <button class="btn btn-gold" onclick="resetBuzzers()">Reset Buzzers</button>
+        <button class="btn btn-red" id="lockBtn" onclick="toggleLock()">Lock Buzzers</button>
+      </div>
+
+      <div class="control-group">
+        <label>Game</label>
+        <button class="btn btn-blue" onclick="window.open('/', '_blank')">Open Board</button>
+        <button class="btn btn-blue" onclick="window.open('/buzzer', '_blank')">Open Buzzer</button>
+      </div>
+
+      <div class="control-group" style="margin-top:auto">
+        <label>Danger Zone</label>
+        <button class="btn btn-red" onclick="resetGame()">Reset Entire Game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    var socket = io();
+    var teams = [];
+    var scores = {};
+    var buzzLocked = false;
+    var buzzQueue = [];
+    var firstBuzzTime = null;
+
+    socket.on('connect', function() {
+      var secret = window.location.hash.slice(1);
+      if (secret) {
+        socket.emit('identify-host', secret);
+      } else {
+        socket.emit('identify-host', '');
+      }
+    });
+
+    socket.on('host-authenticated', function() {
+      console.log('Host authenticated successfully');
+    });
+
+    fetch('/api/teams')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        teams = data.teams;
+        buildScoreboard();
+        return fetch('/api/state');
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(state) {
+        scores = state.scores;
+        buzzLocked = state.buzzLocked;
+        document.getElementById('playerCount').textContent = state.players;
+        updateScoreDisplay();
+        updateLockUI();
+        if (state.buzzQueue.length > 0) {
+          buzzQueue = state.buzzQueue;
+          renderBuzzQueue();
+        }
+      });
+
+    function buildScoreboard() {
+      var grid = document.getElementById('scoresGrid');
+      var html = '';
+      teams.forEach(function(team, idx) {
+        html += '<div class="score-card" id="scoreCard' + idx + '">' +
+          '<div class="score-team-name">' + escapeHtml(team.name) + '</div>' +
+          '<div class="score-value" id="scoreVal' + idx + '">0</div>' +
+          '<div class="score-actions">' +
+            '<button class="btn-sub" onclick="adjustScore(' + idx + ', -1)">-</button>' +
+            '<button class="btn-add" onclick="adjustScore(' + idx + ', 1)">+</button>' +
+          '</div>' +
+        '</div>';
+      });
+      grid.innerHTML = html;
+    }
+
+    function updateScoreDisplay() {
+      teams.forEach(function(team, idx) {
+        var el = document.getElementById('scoreVal' + idx);
+        if (el) el.textContent = scores[idx] || 0;
+      });
+    }
+
+    function adjustScore(teamIdx, direction) {
+      var pts = parseInt(document.getElementById('pointValue').value) || 100;
+      socket.emit('update-score', { teamIndex: teamIdx, points: pts * direction });
+    }
+
+    function resetBuzzers() { socket.emit('reset-buzzers'); }
+
+    function toggleLock() {
+      if (buzzLocked) { socket.emit('unlock-buzzers'); }
+      else { socket.emit('lock-buzzers'); }
+    }
+
+    function resetGame() {
+      if (confirm('Reset all scores and buzzers? This cannot be undone.')) {
+        socket.emit('reset-game');
+      }
+    }
+
+    function updateLockUI() {
+      var status = document.getElementById('buzzerStatus');
+      var text = document.getElementById('buzzerStatusText');
+      var btn = document.getElementById('lockBtn');
+      if (buzzLocked) {
+        status.className = 'buzzer-status locked';
+        text.textContent = 'Buzzers Locked';
+        btn.textContent = 'Unlock Buzzers';
+        btn.className = 'btn btn-green';
+      } else {
+        status.className = 'buzzer-status unlocked';
+        text.textContent = 'Buzzers Unlocked';
+        btn.textContent = 'Lock Buzzers';
+        btn.className = 'btn btn-red';
+      }
+    }
+
+    function renderBuzzQueue() {
+      var body = document.getElementById('buzzQueueBody');
+      var count = document.getElementById('buzzQueueCount');
+      var buzzCountEl = document.getElementById('buzzCount');
+      if (buzzQueue.length === 0) {
+        body.innerHTML = '<div class="buzz-queue-empty">No buzzes yet. Waiting for players...</div>';
+        count.textContent = '0 buzzes';
+        buzzCountEl.textContent = '0';
+        firstBuzzTime = null;
+        return;
+      }
+      buzzCountEl.textContent = buzzQueue.length;
+      count.textContent = buzzQueue.length + (buzzQueue.length === 1 ? ' buzz' : ' buzzes');
+      var html = '';
+      buzzQueue.forEach(function(entry, idx) {
+        var timeDiff = '';
+        if (idx === 0) {
+          firstBuzzTime = entry.timestamp;
+          timeDiff = 'FIRST';
+        } else {
+          timeDiff = '+' + ((entry.timestamp - firstBuzzTime) / 1000).toFixed(2) + 's';
+        }
+        html += '<div class="buzz-entry">' +
+          '<span class="buzz-position ' + (idx === 0 ? 'first' : 'other') + '">' + (idx + 1) + '</span>' +
+          '<span class="buzz-team">' + escapeHtml(entry.teamName) + '</span>' +
+          '<span class="buzz-time">' + timeDiff + '</span>' +
+        '</div>';
+      });
+      body.innerHTML = html;
+      teams.forEach(function(team, idx) {
+        var card = document.getElementById('scoreCard' + idx);
+        if (card) card.classList.remove('highlighted');
+      });
+      if (buzzQueue.length > 0) {
+        var firstCard = document.getElementById('scoreCard' + buzzQueue[0].teamIndex);
+        if (firstCard) firstCard.classList.add('highlighted');
+      }
+    }
+
+    function addLog(msg) {
+      var list = document.getElementById('logList');
+      var now = new Date();
+      var time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
+      var entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = '<span class="log-time">' + time + '</span><span class="log-msg">' + escapeHtml(msg) + '</span>';
+      if (list.children.length === 1 && list.children[0].querySelector('.log-msg').style.color) {
+        list.innerHTML = '';
+      }
+      list.insertBefore(entry, list.firstChild);
+      while (list.children.length > 50) { list.removeChild(list.lastChild); }
+    }
+
+    socket.on('buzz-event', function(data) {
+      buzzQueue = data.queue;
+      renderBuzzQueue();
+      addLog(data.teamName + ' buzzed (#' + data.position + ')');
+    });
+    socket.on('buzzers-reset', function() {
+      buzzQueue = [];
+      renderBuzzQueue();
+      buzzLocked = false;
+      updateLockUI();
+      addLog('Buzzers reset');
+    });
+    socket.on('buzzers-locked', function() {
+      buzzLocked = true;
+      updateLockUI();
+      addLog('Buzzers locked');
+    });
+    socket.on('buzzers-unlocked', function() {
+      buzzLocked = false;
+      updateLockUI();
+      addLog('Buzzers unlocked');
+    });
+    socket.on('score-updated', function(data) {
+      scores = data.allScores;
+      updateScoreDisplay();
+    });
+    socket.on('game-reset', function(data) {
+      scores = data.scores;
+      buzzQueue = [];
+      buzzLocked = false;
+      updateScoreDisplay();
+      renderBuzzQueue();
+      updateLockUI();
+      addLog('Game reset');
+    });
+    socket.on('player-joined', function(data) {
+      document.getElementById('playerCount').textContent = data.totalPlayers;
+      addLog(data.teamName + ' joined');
+    });
+    socket.on('player-left', function(data) {
+      document.getElementById('playerCount').textContent = data.totalPlayers;
+      addLog(data.teamName + ' disconnected');
+    });
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

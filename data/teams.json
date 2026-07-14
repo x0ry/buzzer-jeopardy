@@ -1,0 +1,76 @@
+{
+  "teams": [
+    {
+      "id": 1,
+      "name": "Elves",
+      "url": "https://www.youtube.com/embed/rBSlev7NMgU?start=0&end=27",
+      "bg": "https://www.thirtyone-west.com/wp-content/uploads/2016/11/elf.jpg"
+    },
+    {
+      "id": 2,
+      "name": "Frosties",
+      "url": "https://www.youtube.com/embed/_Qw-h_yZ1ZQ?start=1&end=6",
+      "bg": "https://wallpapercave.com/wp/B9pvEG1.jpg"
+    },
+    {
+      "id": 3,
+      "name": "Grinches",
+      "url": "https://www.youtube.com/embed/ppWrbYC3WwQ?start=1&end=13",
+      "bg": "https://schmoesknow.com/wp-content/uploads/2014/12/how-the-grinch-stole-christmas-7.jpg"
+    },
+    {
+      "id": 4,
+      "name": "Polar Express",
+      "url": "https://www.youtube.com/embed/3bgyZ2GmJI0?start=105&end=114",
+      "bg": "https://img.youtube.com/vi/3bgyZ2GmJI0/maxresdefault.jpg"
+    },
+    {
+      "id": 5,
+      "name": "Griswolds",
+      "url": "https://www.youtube.com/embed/gd_qt_ijuSs?start=23&end=28",
+      "bg": "https://i.ytimg.com/vi/-kTlFQHDIIo/maxresdefault.jpg"
+    },
+    {
+      "id": 6,
+      "name": "McCallisters",
+      "url": "https://www.youtube.com/embed/S7OWoc-j8qQ?start=45&end=56",
+      "bg": "https://filmconcertslive.com/wp-content/uploads/2015/02/Home-Alone-home-alone-31423371-1876-1027.jpg"
+    },
+    {
+      "id": 7,
+      "name": "Christmas Muppets",
+      "url": "https://www.youtube.com/embed/DiTmqOy5n1k?start=5&end=27",
+      "bg": "https://i.ytimg.com/vi/dhpu2tq9GG4/maxresdefault.jpg"
+    },
+    {
+      "id": 8,
+      "name": "Wonderful Lives",
+      "url": "https://www.youtube.com/embed/FcMgt3JQDxw?start=1&end=13",
+      "bg": "https://i.ytimg.com/vi/j1ZYozXa154/maxresdefault.jpg"
+    },
+    {
+      "id": 9,
+      "name": "Waltons",
+      "url": "https://www.youtube.com/embed/umEEnFtmV0I?start=1789&end=1810",
+      "bg": "https://judynorton.com/wp-content/flagallery/tv-amp-film/waltons-the-homecoming-2.jpg"
+    },
+    {
+      "id": 10,
+      "name": "Rudolphs",
+      "url": "https://www.youtube.com/embed/PgHCZWoMwm4?start=75&end=85",
+      "bg": "https://s.yimg.com/uu/api/res/1.2/73dwH9DqZ.SfczLIUePajw--/aD0xMzQxO3c9MjAwMDtzbT0xO2FwcGlkPXl0YWNoeW9u/https://l.yimg.com/os/publish-images/tv/2014-12-05/6c2810b0-7cd9-11e4-82bf-97f165ff0daa_cbs-rudolph-red-nosed-reindeer-rankin-bass-178.jpg"
+    },
+    {
+      "id": 11,
+      "name": "Mogwais",
+      "url": "https://www.youtube.com/embed/Zo4LNBw-ajE?start=53&end=71",
+      "bg": "https://cdn1us.denofgeek.com/sites/denofgeekus/files/lead.png"
+    },
+    {
+      "id": 12,
+      "name": "Worrells",
+      "url": "https://www.youtube.com/embed/Ycfuj5y7qds?start=1&end=17",
+      "bg": "https://image.tmdb.org/t/p/original/lpgnAUrRXlIMyFidvNIuG3ZEjOq.jpg"
+    }
+  ]
+}
